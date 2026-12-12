@@ -1,0 +1,46 @@
+<%- include('../partials/top') %>
+<%
+  var dates = {}; for (var d = 1; d <= 6; d++) dates[d] = U.addDays(monday, d - 1);
+  var todayWd = U.weekdayOf(todayKey);
+  var inWeek = todayKey >= monday && todayKey <= U.addDays(monday, 5);
+  var prev = U.addDays(monday, -7), next = U.addDays(monday, 7);
+  var base = locals.teacherView ? '/teacher/schedule' : '/schedule';
+%>
+<%- include('../partials/page-header', {
+  title: locals.teacherView ? 'Dars jadvalim' : 'Dars jadvali',
+  subtitle: (sem ? sem.name : 'Semestr belgilanmagan') + (locals.teacherView ? '' : (user.group_name ? ' · ' + user.group_name + ' guruhi' : '')),
+  iconName: 'calendar', crumbs: [], actions: ''
+}) %>
+
+<div class="mb-5 flex flex-wrap items-center gap-3">
+  <div class="inline-flex items-center gap-1 rounded-xl bg-white p-1 ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700">
+    <a href="<%= base %>?date=<%= prev %>" class="btn btn-sm btn-ghost"><%- icon('chevronLeft', 'w-4 h-4') %></a>
+    <span class="px-2 text-sm font-semibold text-slate-700 dark:text-slate-200"><%= fmt.shortDate(monday + ' 12:00:00') %> — <%= fmt.shortDate(U.addDays(monday, 5) + ' 12:00:00') %></span>
+    <a href="<%= base %>?date=<%= next %>" class="btn btn-sm btn-ghost"><%- icon('chevronRight', 'w-4 h-4') %></a>
+  </div>
+  <a href="<%= base %>" class="btn btn-sm btn-secondary">Joriy hafta</a>
+  <span class="badge badge-brand py-1"><%= week.number %>-hafta · <%= week.parity === 'odd' ? 'toq' : 'juft' %></span>
+</div>
+
+<% if (!items.length) { %>
+  <%- include('../partials/empty', { emptyIcon: 'calendar', emptyTitle: "Dars jadvali hali kiritilmagan", emptyText: "Jadval o'quv bo'limi tomonidan kiritilgach, shu yerda ko'rinadi.", emptyAction: '' }) %>
+<% } else { %>
+  <% if (locals.changes && changes.length) { %>
+  <section class="mb-5 rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-200 dark:bg-amber-500/10 dark:ring-amber-500/30">
+    <h2 class="mb-2 flex items-center gap-2 text-sm font-bold text-amber-900 dark:text-amber-200"><%- icon('repeat', 'w-4 h-4') %> Bu haftadagi o'zgarishlar</h2>
+    <ul class="space-y-1 text-sm text-amber-900 dark:text-amber-100">
+      <% changes.forEach(function (c) { var l = c.lesson; %>
+      <li><b><%= U.WEEKDAYS[U.weekdayOf(c.date)] %>, <%= fmt.shortDate(c.date + ' 12:00:00') %>:</b>
+        <% if (c.kind === 'holiday') { %>dam olish kuni — <%= c.text %>
+        <% } else if (c.kind === 'cancel') { %><%= l.pair %>-para «<%= l.discipline_name %>» (<%= l.group_name %>) bekor qilindi<%= l.change.reason ? ' — ' + l.change.reason : '' %>
+        <% } else if (c.kind === 'move') { %><%= l.pair %>-para «<%= l.discipline_name %>» (<%= l.group_name %>) <%= l.change.new_date %>, <%= l.change.new_pair %>-paraga ko'chirildi
+        <% } else if (c.kind === 'moved_in') { %><%= l.pair %>-para — ko'chirilgan dars «<%= l.discipline_name %>» (<%= l.group_name %>)<%= l.room ? ', ' + l.room : '' %>
+        <% } else { %><%= l.pair %>-para «<%= l.discipline_name %>» (<%= l.group_name %>) — o'rinbosar: <%= l.teacher_name %><% } %>
+      </li>
+      <% }) %>
+    </ul>
+  </section>
+  <% } %>
+  <%- include('../partials/schedule-grid', { sgGrid: grid, sgPairs: pairs, U: U, sgEditable: false, sgToday: inWeek ? todayWd : 0, sgParity: week.parity, sgDates: dates, sgShowGroup: !!locals.teacherView, sgShowTeacher: !locals.teacherView }) %>
+<% } %>
+<%- include('../partials/bottom') %>

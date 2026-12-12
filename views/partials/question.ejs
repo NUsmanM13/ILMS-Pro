@@ -1,0 +1,72 @@
+<%#
+  Talaba uchun savol (6 tur). Kirish: q (forStudent), qi (tartib raqami), r (natija yoki null).
+  Maydon nomlari: q_<id> | q_<id>_m<i> (ko'p javob) | q_<id>_p<i> (moslashtirish); tartiblash — yashirin q_<id> (vergul bilan).
+%>
+<% var KEYS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J']; var name = 'q_' + q.id; %>
+<fieldset class="rounded-2xl bg-slate-50/60 p-4 ring-1 ring-slate-100 sm:p-5 dark:bg-slate-800/30 dark:ring-slate-800" data-q="<%= q.qtype %>">
+  <legend class="sr-only"><%= qi + 1 %>-savol</legend>
+  <div class="mb-4 flex items-start gap-3">
+    <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-900 text-xs font-bold text-white dark:bg-white dark:text-slate-900"><%= qi + 1 %></span>
+    <div class="min-w-0 flex-1">
+      <p class="mb-1 text-[11px] font-bold tracking-wide text-slate-400 uppercase"><%= Q_TYPES[q.qtype] %></p>
+      <p class="font-semibold whitespace-pre-line text-slate-900 dark:text-white"><%= q.text %></p>
+    </div>
+    <% if (r) { %><span class="badge shrink-0 <%= r.correct ? 'badge-green' : 'badge-red' %>"><%= r.correct ? "To'g'ri" : 'Xato' %></span><% } %>
+  </div>
+  <% if (q.qtype === 'single') { %>
+    <div class="grid gap-2.5 sm:grid-cols-2">
+      <% q.options.forEach(function (o, oi) { %>
+      <label class="option"><input type="radio" name="<%= name %>" value="<%= oi %>" class="sr-only" required><span class="opt-key"><%= KEYS[oi] %></span><span class="text-sm text-slate-700 dark:text-slate-200"><%= o %></span></label>
+      <% }) %>
+    </div>
+  <% } else if (q.qtype === 'multi') { %>
+    <p class="mb-2 text-xs text-slate-500">Bir nechta to'g'ri javobni belgilang.</p>
+    <div class="grid gap-2.5 sm:grid-cols-2">
+      <% q.options.forEach(function (o, oi) { %>
+      <label class="option"><input type="checkbox" name="<%= name %>_m<%= oi %>" value="1" class="sr-only"><span class="opt-key"><%- icon('check', 'w-4 h-4') %></span><span class="text-sm text-slate-700 dark:text-slate-200"><%= o %></span></label>
+      <% }) %>
+    </div>
+  <% } else if (q.qtype === 'truefalse') { %>
+    <div class="grid grid-cols-2 gap-2.5">
+      <label class="option"><input type="radio" name="<%= name %>" value="true" class="sr-only" required><span class="opt-key text-emerald-600"><%- icon('check', 'w-4 h-4') %></span><span class="text-sm font-semibold">To'g'ri</span></label>
+      <label class="option"><input type="radio" name="<%= name %>" value="false" class="sr-only" required><span class="opt-key text-rose-600"><%- icon('x', 'w-4 h-4') %></span><span class="text-sm font-semibold">Noto'g'ri</span></label>
+    </div>
+  <% } else if (q.qtype === 'fill') { %>
+    <input type="text" name="<%= name %>" class="input" maxlength="200" autocomplete="off" required placeholder="Javobingizni yozing" aria-label="Javob">
+  <% } else if (q.qtype === 'order') { %>
+    <p class="mb-2 text-xs text-slate-500">Bandlarni sichqoncha yoki barmoq bilan sudrab to'g'ri tartibga keltiring (yoki ↑ ↓ tugmalari).</p>
+    <ol class="space-y-2" data-sortable="order" data-target="<%= name %>">
+      <% q.items.forEach(function (it) { %>
+      <li draggable="true" data-i="<%= it.i %>" class="flex cursor-grab items-center gap-3 rounded-xl bg-white px-3 py-2.5 text-sm ring-1 ring-slate-200 select-none active:cursor-grabbing dark:bg-slate-900 dark:ring-slate-700">
+        <span class="text-slate-400"><%- icon('grip', 'w-4 h-4') %></span><span class="flex-1"><%= it.text %></span>
+        <button type="button" class="btn-icon btn-ghost !h-7 !w-7" data-move="-1" aria-label="Yuqoriga"><%- icon('chevronUp', 'w-4 h-4') %></button>
+        <button type="button" class="btn-icon btn-ghost !h-7 !w-7" data-move="1" aria-label="Pastga"><%- icon('chevronDown', 'w-4 h-4') %></button>
+      </li>
+      <% }) %>
+    </ol>
+    <input type="hidden" name="<%= name %>" value="<%= q.items.map(function (it) { return it.i; }).join(',') %>">
+  <% } else if (q.qtype === 'match') { %>
+    <p class="mb-2 text-xs text-slate-500">Har bir atama uchun mos javobni tanlang yoki o'ng ustundagi kartochkani chap tomonga sudrab tashlang.</p>
+    <div class="grid gap-3 lg:grid-cols-[1fr_1fr]" data-match>
+      <div class="space-y-2">
+        <% q.left.forEach(function (l, li) { %>
+        <div class="rounded-xl bg-white p-3 ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700" data-drop="<%= name %>_p<%= li %>">
+          <p class="mb-2 text-sm font-semibold"><%= l %></p>
+          <select name="<%= name %>_p<%= li %>" class="input !py-1.5 text-sm" required aria-label="<%= l %>">
+            <option value="">— tanlang —</option>
+            <% q.right.forEach(function (rt, ri) { %><option value="<%= rt.i %>"><%= String.fromCharCode(97 + ri) %>) <%= rt.text.length > 90 ? rt.text.slice(0, 88) + '…' : rt.text %></option><% }) %>
+          </select>
+        </div>
+        <% }) %>
+      </div>
+      <div class="space-y-2" aria-hidden="true">
+        <% q.right.forEach(function (rt, ri) { %>
+        <div draggable="true" data-drag-value="<%= rt.i %>" class="cursor-grab rounded-xl bg-brand-50 px-3 py-2 text-sm ring-1 ring-brand-100 active:cursor-grabbing dark:bg-brand-500/10 dark:ring-brand-500/20"><b><%= String.fromCharCode(97 + ri) %>)</b> <%= rt.text %></div>
+        <% }) %>
+      </div>
+    </div>
+  <% } %>
+  <% if (r && !r.correct && r.right) { %>
+    <p class="mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-200"><b>To'g'ri javob:</b> <%= r.right %></p>
+  <% } %>
+</fieldset>

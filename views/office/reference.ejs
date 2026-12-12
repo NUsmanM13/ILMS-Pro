@@ -1,0 +1,14 @@
+<%- include('../partials/top', { bare: true }) %>
+<main class="mx-auto my-10 max-w-3xl bg-white p-10 text-[15px] leading-8 text-slate-900 shadow-lift print:my-0 print:shadow-none" data-reference>
+  <div class="no-print mb-6 flex justify-end"><button type="button" class="btn btn-primary" data-print><%- icon('printer', 'w-4 h-4') %> Chop etish</button></div>
+  <p class="text-center text-sm font-bold tracking-wide uppercase"><%= uni %></p>
+  <hr class="my-4 border-slate-300">
+  <h1 class="text-center text-xl font-extrabold">MA'LUMOTNOMA</h1>
+  <p class="text-center text-sm">№ <%= a.number %> · <%= fmt.date(a.handled_at || a.created_at) %></p>
+  <p class="mt-8 indent-10">Ushbu ma'lumotnoma <b><%= st.full_name %></b>ga (talaba ID: <%= st.student_code || '—' %>) u haqiqatan ham <%= uni %>ning <b><%= st.faculty_name || '—' %></b> fakulteti <b><%= st.direction_name || '—' %></b> ta'lim yo'nalishi <b><%= st.course_year || '—' %>-kurs</b> talabasi (guruh: <%= st.group_name || '—' %>) ekanligi to'g'risida berildi.</p>
+  <% if (a.kind !== 'reference') { %><p class="mt-4 indent-10">Ariza turi: <%= APP_KINDS[a.kind] %>. <%= a.response %></p><% } %>
+  <p class="mt-4 indent-10">Ma'lumotnoma talab qilingan joyga taqdim etish uchun berildi.</p>
+  <div class="mt-16 flex items-end justify-between text-sm"><span>Registrator ofisi rahbari</span><span class="w-48 border-b border-slate-400"></span></div>
+  <p class="mt-10 text-center text-[11px] text-slate-500">Hujjat ILMS axborot tizimida elektron shakllantirildi. Tekshirish raqami: <span class="font-mono"><%= a.number %></span></p>
+</main>
+<%- include('../partials/bottom', { bare: true }) %>

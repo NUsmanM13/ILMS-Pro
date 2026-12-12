@@ -1,0 +1,24 @@
+<%#
+  Animatsiyali progress halqasi.
+  Parametrlar: value (0-100), size (px), stroke, label, sub, gradId, from, to
+%><%
+  var _size = locals.size || 120, _stroke = locals.stroke || 10, _r = (_size - _stroke) / 2, _c = 2 * Math.PI * _r;
+  var _v = Math.max(0, Math.min(100, Number(locals.value) || 0));
+  var _id = locals.gradId || ('g' + Math.random().toString(36).slice(2, 8));
+%>
+<div class="relative inline-flex items-center justify-center" style="width:<%= _size %>px;height:<%= _size %>px">
+  <svg class="-rotate-90" width="<%= _size %>" height="<%= _size %>" viewBox="0 0 <%= _size %> <%= _size %>" aria-hidden="true">
+    <defs>
+      <linearGradient id="<%= _id %>" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="<%= locals.from || '#1d58dc' %>"/>
+        <stop offset="100%" stop-color="<%= locals.to || '#0ea5e9' %>"/>
+      </linearGradient>
+    </defs>
+    <circle class="ring-track" cx="<%= _size/2 %>" cy="<%= _size/2 %>" r="<%= _r %>" fill="none" stroke-width="<%= _stroke %>"/>
+    <circle class="ring-bar" data-ring="<%= _v %>" cx="<%= _size/2 %>" cy="<%= _size/2 %>" r="<%= _r %>" fill="none" stroke="url(#<%= _id %>)" stroke-width="<%= _stroke %>" stroke-linecap="round" stroke-dasharray="<%= _c.toFixed(2) %>" stroke-dashoffset="<%= _c.toFixed(2) %>"/>
+  </svg>
+  <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+    <span class="font-extrabold tracking-tight <%= locals.textCls || 'text-slate-900 dark:text-white' %> <%= _size >= 140 ? 'text-4xl' : _size >= 100 ? 'text-2xl' : 'text-base' %>"><span data-count="<%= _v %>">0</span><span class="<%= _size >= 100 ? 'text-lg' : 'text-xs' %> text-slate-400">%</span></span>
+    <% if (locals.label) { %><span class="mt-0.5 text-[11px] font-semibold tracking-wide uppercase <%= locals.textCls ? 'opacity-75 ' + locals.textCls : 'text-slate-500' %>"><%= label %></span><% } %>
+  </div>
+</div>

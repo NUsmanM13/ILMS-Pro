@@ -1,0 +1,70 @@
+<%- include('../partials/top') %>
+<% var st = t.student; var isDip = mode === 'diploma';
+   var selfBase = currentPath; %>
+<% if (!print) { %>
+<%- include('../partials/page-header', { title: isDip ? 'Diplom ilovasi' : 'Akademik transkript', subtitle: st.full_name + ' · ' + (st.group_name || '') + (st.student_code ? ' · ID ' + st.student_code : ''), iconName: 'scroll', crumbs: [{ label: panel === 'student' ? 'Bosh sahifa' : 'Kabinet', href: panelHome }, { label: isDip ? 'Diplom ilovasi' : 'Transkript' }],
+  actions: '<a href="' + selfBase + (isDip ? '' : '?diploma=1') + '" class="btn btn-secondary">' + icon('scroll', 'w-4 h-4') + (isDip ? ' Transkript' : ' Diplom ilovasi') + '</a><a href="' + selfBase + '?print=1' + (isDip ? '&diploma=1' : '') + '" target="_blank" class="btn btn-primary">' + icon('printer', 'w-4 h-4') + ' Chop etish</a>' }) %>
+<div class="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+  <div class="card p-5"><p class="text-xs font-semibold text-slate-500 uppercase">GPA (5 ballik)</p><p class="mt-1 text-3xl font-extrabold text-brand-700 dark:text-brand-300"><%= t.gpa ?? '—' %></p></div>
+  <div class="card p-5"><p class="text-xs font-semibold text-slate-500 uppercase">O'rtacha ball</p><p class="mt-1 text-3xl font-extrabold text-slate-900 dark:text-white"><%= t.avg ?? '—' %></p></div>
+  <div class="card p-5"><p class="text-xs font-semibold text-slate-500 uppercase">To'plangan kredit</p><p class="mt-1 text-3xl font-extrabold text-emerald-600"><%= t.earned %><span class="text-base font-medium text-slate-400"><%= t.planTotal ? ' / ' + t.planTotal : '' %></span></p></div>
+  <div class="card p-5"><p class="text-xs font-semibold text-slate-500 uppercase">Akademik qarzlar</p><p class="mt-1 text-3xl font-extrabold <%= t.debts ? 'text-rose-600' : 'text-emerald-600' %>"><%= t.debts %></p></div>
+</div>
+<% } %>
+
+<div class="<%= print ? 'mx-auto max-w-[210mm] bg-white p-8 text-[12px] text-black' : 'card card-pad' %>">
+  <% if (print) { %>
+  <div class="mb-4 text-center">
+    <p class="font-bold uppercase"><%= universityName %></p>
+    <p class="mt-1 text-base font-extrabold uppercase"><%= isDip ? 'Diplom ilovasi' : 'Akademik transkript' %></p>
+  </div>
+  <% } %>
+  <dl class="mb-5 grid gap-x-8 gap-y-1 text-sm sm:grid-cols-2">
+    <div class="flex gap-2"><dt class="text-slate-500">F.I.Sh:</dt><dd class="font-semibold"><%= st.full_name %></dd></div>
+    <div class="flex gap-2"><dt class="text-slate-500">Talaba ID:</dt><dd translate="no"><%= st.student_code || '—' %></dd></div>
+    <div class="flex gap-2"><dt class="text-slate-500">Fakultet:</dt><dd><%= st.faculty_name || '—' %></dd></div>
+    <div class="flex gap-2"><dt class="text-slate-500">Yo'nalish:</dt><dd><%= st.direction_code ? st.direction_code + ' — ' : '' %><%= st.direction_name || '—' %> (<%= st.degree || 'bakalavr' %>)</dd></div>
+    <div class="flex gap-2"><dt class="text-slate-500">Guruh / kurs:</dt><dd><%= st.group_name || '—' %> / <%= st.course_year || '—' %></dd></div>
+    <div class="flex gap-2"><dt class="text-slate-500">Holati:</dt><dd><%= SS[st.status || 'active'] %></dd></div>
+  </dl>
+
+  <% if (!t.semesters.length) { %><p class="py-6 text-center text-slate-500">Hali baholar yo'q.</p><% } %>
+
+  <% if (isDip) { var n = 0; %>
+  <table class="w-full border-collapse text-sm">
+    <thead><tr class="<%= print ? '' : 'bg-slate-50 dark:bg-slate-800' %>"><th class="border border-slate-300 px-2 py-1.5 text-left">№</th><th class="border border-slate-300 px-2 py-1.5 text-left">Fan nomi</th><th class="border border-slate-300 px-2 py-1.5">Soat</th><th class="border border-slate-300 px-2 py-1.5">Kredit</th><th class="border border-slate-300 px-2 py-1.5">Ball</th><th class="border border-slate-300 px-2 py-1.5">Baho</th></tr></thead>
+    <tbody>
+      <% t.semesters.forEach(function (s) { s.items.forEach(function (it) { if (!it.grade5 || it.grade5 < 3) return; n++; %>
+      <tr><td class="border border-slate-300 px-2 py-1"><%= n %></td><td class="border border-slate-300 px-2 py-1"><%= it.discipline_name %></td><td class="border border-slate-300 px-2 py-1 text-center"><%= it.hours || '' %></td><td class="border border-slate-300 px-2 py-1 text-center"><%= it.credits %></td><td class="border border-slate-300 px-2 py-1 text-center"><%= it.total %></td><td class="border border-slate-300 px-2 py-1 text-center"><%= it.grade5 %> (<%= it.word.toLowerCase() %>)</td></tr>
+      <% }) }) %>
+    </tbody>
+    <tfoot><tr><td colspan="3" class="border border-slate-300 px-2 py-1.5 text-right font-bold">Jami kredit / GPA:</td><td class="border border-slate-300 px-2 py-1.5 text-center font-bold"><%= t.earned %></td><td colspan="2" class="border border-slate-300 px-2 py-1.5 text-center font-bold"><%= t.gpa ?? '—' %></td></tr></tfoot>
+  </table>
+  <% } else { %>
+  <% t.semesters.forEach(function (s) { %>
+  <h3 class="mt-5 mb-2 font-bold text-brand-700 first:mt-0 dark:text-brand-300 <%= print ? 'text-black' : '' %>"><%= s.name %> <span class="text-xs font-normal text-slate-500">· <%= s.credits %> kredit</span></h3>
+  <div class="overflow-x-auto"><table class="w-full min-w-[36rem] border-collapse text-sm">
+    <thead><tr class="text-left text-xs text-slate-500 uppercase"><th class="border-b border-slate-200 py-1.5 pr-2">Fan</th><th class="border-b border-slate-200 px-2">Nazorat</th><th class="border-b border-slate-200 px-2 text-center">Kredit</th><th class="border-b border-slate-200 px-2 text-center">Ball</th><th class="border-b border-slate-200 px-2 text-center">Baho</th></tr></thead>
+    <tbody>
+      <% s.items.forEach(function (it) { %>
+      <tr><td class="border-b border-slate-100 py-1.5 pr-2"><%= it.discipline_name %><% if (it.retake) { %> <span class="text-[10px] text-amber-600">(<%= it.retake %>-qayta topshirish)</span><% } %></td>
+        <td class="border-b border-slate-100 px-2 text-xs"><%= CT[it.control_type] || '' %></td>
+        <td class="border-b border-slate-100 px-2 text-center"><%= it.credits %></td>
+        <td class="border-b border-slate-100 px-2 text-center font-semibold"><%= it.total ?? '—' %></td>
+        <td class="border-b border-slate-100 px-2 text-center"><% if (it.grade5) { %><b class="<%= it.grade5 >= 3 ? '' : 'text-rose-600' %>"><%= it.grade5 %></b> <span class="text-xs text-slate-500"><%= it.word %></span><% } else { %>—<% } %></td></tr>
+      <% }) %>
+    </tbody>
+  </table></div>
+  <% }) %>
+  <p class="mt-5 text-sm"><b>GPA:</b> <%= t.gpa ?? '—' %> · <b>O'rtacha ball:</b> <%= t.avg ?? '—' %> · <b>To'plangan kredit:</b> <%= t.earned %><%= t.planTotal ? ' / ' + t.planTotal : '' %></p>
+  <% } %>
+
+  <% if (print) { %>
+  <div class="mt-10 grid grid-cols-2 gap-8 text-sm">
+    <p>Dekan: ______________________</p><p>Registrator: __________________</p>
+    <p>M.O'.</p><p>Sana: «____» ______________ 20___ y.</p>
+  </div>
+  <% } %>
+</div>
+<% if (print) { %><div class="no-print fixed top-4 right-4"><button type="button" class="btn btn-primary" data-print><%- icon('printer', 'w-4 h-4') %> Chop etish</button></div><% } %>
+<%- include('../partials/bottom') %>

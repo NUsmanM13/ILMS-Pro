@@ -1,0 +1,59 @@
+<%- include('../partials/top') %>
+<%- include('../partials/page-header', { title: 'Davomat', subtitle: "Jadval bo'yicha darslaringiz davomatini oling. Tahrirlash muddati sozlamalarda belgilangan.", iconName: 'checkCircle', crumbs: [{ label: 'Bosh sahifa', href: '/teacher' }, { label: 'Davomat' }], actions: '' }) %>
+
+<div class="grid gap-6 xl:grid-cols-3">
+  <section class="reveal card overflow-hidden xl:col-span-2">
+    <form method="get" class="flex flex-wrap items-center gap-3 border-b border-slate-100 p-5 dark:border-slate-800">
+      <h2 class="flex-1 font-bold text-slate-900 dark:text-white"><%= date === today ? 'Bugungi' : fmt.date(date + ' 12:00:00') %> darslar</h2>
+      <a href="?date=<%= U.addDays(date, -1) %>" class="btn btn-sm btn-ghost"><%- icon('chevronLeft', 'w-4 h-4') %></a>
+      <input type="date" name="date" value="<%= date %>" max="<%= today %>" class="input w-40 py-1.5" data-autosubmit>
+      <% if (date < today) { %><a href="?date=<%= U.addDays(date, 1) %>" class="btn btn-sm btn-ghost"><%- icon('chevronRight', 'w-4 h-4') %></a><% } %>
+    </form>
+    <% if (!lessons.length) { %><p class="p-8 text-center text-sm text-slate-500">Bu kunda jadval bo'yicha darslaringiz yo'q.</p><% } %>
+    <ul class="divide-y divide-slate-100 dark:divide-slate-800">
+      <% lessons.forEach(function (l) { var p = pairs[l.pair - 1] || {}; %>
+      <li class="flex flex-wrap items-center gap-4 p-4">
+        <span class="flex h-12 w-12 flex-col items-center justify-center rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300"><b><%= l.pair %></b><span class="text-[9px]">para</span></span>
+        <div class="min-w-0 flex-1"><p class="font-semibold text-slate-800 dark:text-slate-100"><%= l.discipline_name %></p><p class="text-xs text-slate-500"><%= l.group_name %> · <%= U.LESSON_TYPES[l.lesson_type] %> · <%= p.start %>–<%= p.end %><%= l.room ? ' · ' + l.room : '' %></p></div>
+        <a href="/teacher/attendance/open?load=<%= l.load_id %>&date=<%= date %>&pair=<%= l.pair %>&schedule=<%= l.id %>" class="btn btn-sm <%= l.session_id ? 'btn-secondary' : 'btn-primary' %>"><%= l.session_id ? "Ko'rish / tahrirlash" : 'Davomat olish' %></a>
+      </li>
+      <% }) %>
+    </ul>
+  </section>
+
+  <section class="reveal card card-pad h-fit">
+    <h2 class="mb-1 font-bold text-slate-900 dark:text-white">Jadvaldan tashqari dars</h2>
+    <p class="mb-4 text-xs text-slate-500">Qo'shimcha yoki ko'chirilgan dars uchun davomat.</p>
+    <form method="get" action="/teacher/attendance/open" class="space-y-3">
+      <select name="load" required class="input">
+        <option value="">— fan va guruh —</option>
+        <% loads.forEach(function (l) { %><option value="<%= l.id %>"><%= l.discipline_name %> · <%= l.group_name %> · <%= U.LESSON_TYPES[l.lesson_type] %></option><% }) %>
+      </select>
+      <div class="grid grid-cols-2 gap-3">
+        <input type="date" name="date" value="<%= today %>" max="<%= today %>" required class="input">
+        <select name="pair" class="input"><% pairs.forEach(function (p) { %><option value="<%= p.pair %>"><%= p.pair %>-para (<%= p.start %>)</option><% }) %></select>
+      </div>
+      <button type="submit" class="btn btn-primary w-full"><%- icon('plus', 'w-4 h-4') %> Ochish</button>
+    </form>
+  </section>
+</div>
+
+<section class="reveal card mt-6 overflow-hidden">
+  <h2 class="p-5 font-bold text-slate-900 dark:text-white">So'nggi darslar</h2>
+  <div class="overflow-x-auto"><table class="table">
+    <thead><tr><th>Sana</th><th>Para</th><th>Fan</th><th>Guruh</th><th>Mavzu</th><th>NB</th><th></th></tr></thead>
+    <tbody>
+      <% if (!sessions.length) { %><tr><td colspan="7" class="py-8 text-center text-slate-500">Hali davomat olinmagan.</td></tr><% } %>
+      <% sessions.forEach(function (s) { %>
+      <tr>
+        <td class="whitespace-nowrap"><%= fmt.shortDate(s.date + ' 12:00:00') %></td><td><%= s.pair %></td>
+        <td class="font-semibold text-slate-800 dark:text-slate-100"><%= s.discipline_name %></td><td><%= s.group_name %></td>
+        <td class="max-w-xs truncate text-slate-500"><%= s.topic || '—' %></td>
+        <td><span class="font-bold <%= s.absent ? 'text-rose-600' : 'text-emerald-600' %>"><%= s.absent %></span><span class="text-xs text-slate-400"> / <%= s.marked %></span></td>
+        <td class="text-right"><a href="/teacher/attendance/<%= s.id %>" class="btn btn-sm btn-ghost">Ochish</a></td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table></div>
+</section>
+<%- include('../partials/bottom') %>

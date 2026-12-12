@@ -1,0 +1,35 @@
+<%- include('../partials/top') %>
+<%
+  var pc = function (x) { return x === null || x === undefined ? '—' : Math.round(x * 100) + '%'; };
+  var ST = { mastered: ["O'zlashtirilgan", 'badge-emerald'], learned: ["O'rganilgan", 'badge-sky'], review: ['Takrorlash kerak', 'badge-amber'], learning: ["O'rganilmoqda", 'badge-violet'], new: ['Yangi', 'badge-slate'] };
+  var RB = { next: 'badge-brand', advance: 'badge-emerald', skip: 'badge-sky', review: 'badge-amber', remediate: 'badge-rose' };
+%>
+<%- include('../partials/page-header', { title: student.name, subtitle: course.title + ' · ' + (student.group_name || '') + ' — bilim modeli va individual tavsiyalar', iconName: 'hub', crumbs: [{ label: 'Neyrotarmoq modeli', href: base + '/neuro?course=' + course.id }, { label: student.name }], actions: '' }) %>
+<div class="mb-6 grid gap-4 sm:grid-cols-4">
+  <div class="reveal card card-pad"><p class="text-xs text-slate-500">O'rtacha samarali o'zlashtirish</p><p class="font-mono text-2xl font-extrabold"><%= pc(analysis.summary.mean) %></p></div>
+  <div class="reveal card card-pad"><p class="text-xs text-slate-500">O'zlashtirilgan mavzular (P(L) ≥ 0.95)</p><p class="font-mono text-2xl font-extrabold text-emerald-600"><%= analysis.summary.mastered %>/<%= analysis.summary.total %></p></div>
+  <div class="reveal card card-pad"><p class="text-xs text-slate-500">Takrorlash kerak</p><p class="font-mono text-2xl font-extrabold text-amber-600"><%= analysis.summary.review %></p></div>
+  <div class="reveal card card-pad"><p class="text-xs text-slate-500">Umumiy aniqlik (Laplas)</p><p class="font-mono text-2xl font-extrabold"><%= pc(analysis.summary.accuracy) %></p><p class="text-xs text-slate-500"><%= analysis.summary.attempts %> urinish</p></div>
+</div>
+<section class="reveal card card-pad mb-6">
+  <h2 class="mb-3 font-bold text-slate-900 dark:text-white">Tavsiyalar</h2>
+  <ul class="space-y-2">
+    <% analysis.recs.forEach(function (r) { %>
+    <li class="flex flex-wrap items-start gap-3 rounded-xl bg-slate-50 p-3 text-sm dark:bg-slate-800/50"><span class="badge <%= RB[r.type] %>"><%= r.title %></span><span class="font-semibold"><%= r.element.title %></span><span class="w-full text-xs text-slate-500"><%= r.reason %></span></li>
+    <% }) %>
+  </ul>
+</section>
+<div class="card overflow-hidden">
+  <div class="overflow-x-auto"><table class="table min-w-[56rem] text-sm">
+    <thead><tr><th>#</th><th>Mavzu</th><th>Holat</th><th class="text-right">P(L)</th><th class="text-right">R</th><th class="text-right">Sₛ, kun</th><th class="text-right">M</th><th class="text-right">p̂</th><th class="text-right">d</th><th class="text-right">U</th><th>Tayanch mavzular</th></tr></thead>
+    <tbody class="mono-nums text-xs">
+      <% analysis.nodes.forEach(function (n) { %>
+      <tr class="<%= n.index === analysis.frontier ? 'bg-brand-50/60 dark:bg-brand-500/10' : '' %>"><td><%= n.index + 1 %></td><td class="font-sans text-sm"><%= n.title %><%= n.is_essential ? ' ★' : '' %></td><td class="font-sans"><span class="badge <%= ST[n.status][1] %>"><%= ST[n.status][0] %></span></td>
+        <td class="text-right"><%= pc(n.pKnow) %></td><td class="text-right"><%= pc(n.R) %></td><td class="text-right"><%= n.stability === null ? '—' : n.stability.toFixed(1) %></td><td class="text-right font-bold"><%= pc(n.M) %></td><td class="text-right"><%= pc(n.pHat) %></td><td class="text-right"><%= n.difficulty.toFixed(2) %></td><td class="text-right"><%= n.U.toFixed(2) %></td>
+        <td class="font-sans text-xs text-slate-500"><%= n.pres.map(function (p) { return p.title + ' (' + Math.round(p.M * 100) + '%)'; }).join(', ') || '—' %></td></tr>
+      <% }) %>
+    </tbody>
+  </table></div>
+</div>
+<p class="mt-3 text-xs text-slate-500">P(L) — BKT bo'yicha bilish ehtimoli; R — eslab qolish; Sₛ — xotira barqarorligi; M — samarali o'zlashtirish; p̂ — neyrotarmoq bashorati; d — mavzu qiyinligi; U — ZPD foydaliligi. Ajratilgan qator — joriy o'zlashtirish chegarasi.</p>
+<%- include('../partials/bottom') %>

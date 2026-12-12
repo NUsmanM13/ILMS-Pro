@@ -1,0 +1,33 @@
+<%- include('../partials/top') %>
+<%- include('../partials/page-header', { title: "Sababli qoldirish ma'lumotnomalari", subtitle: "Talabalar yuklagan tibbiy va boshqa ma'lumotnomalar. Tasdiqlanganda shu davrdagi barcha «NB» belgilari avtomatik «sababli» ga o'zgaradi.", iconName: 'file', crumbs: [{ label: 'Boshqaruv', href: '/admin' }, { label: "Ma'lumotnomalar" }], actions: '' }) %>
+<div class="mb-5 flex flex-wrap gap-2">
+  <% [['', 'Barchasi'], ['pending', 'Kutilmoqda'], ['approved', 'Tasdiqlangan'], ['rejected', 'Rad etilgan']].forEach(function (t) { %>
+  <a href="?status=<%= t[0] %>" class="btn btn-sm <%= status === t[0] ? 'btn-primary' : 'btn-secondary' %>"><%= t[1] %></a>
+  <% }) %>
+</div>
+<% if (!items.length) { %><%- include('../partials/empty', { emptyIcon: 'file', emptyTitle: "Ma'lumotnomalar yo'q", emptyText: '', emptyAction: '' }) %><% } %>
+<div class="space-y-4">
+  <% items.forEach(function (e) { %>
+  <section class="reveal card p-5">
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <p class="font-bold text-slate-900 dark:text-white"><%= e.student_name %> <span class="text-xs font-normal text-slate-500"><%= e.group_name %></span></p>
+        <p class="text-sm"><b><%= e.date_from %></b> — <b><%= e.date_to %></b> · <%= EK[e.kind] %></p>
+        <p class="text-xs text-slate-500">Shu davrda NB: <b class="<%= e.absences ? 'text-rose-600' : '' %>"><%= e.absences %></b> ta dars · <%= fmt.dateTime(e.created_at) %></p>
+      </div>
+      <span class="badge <%= e.status === 'approved' ? 'badge-green' : e.status === 'pending' ? 'badge-amber' : 'badge-red' %>"><%= ES[e.status] %></span>
+    </div>
+    <% if (e.reason) { %><p class="mt-2 text-sm text-slate-600 dark:text-slate-300"><%= e.reason %></p><% } %>
+    <% if (e.file_id) { %><a href="/files/<%= e.file_id %>" target="_blank" class="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:underline"><%- icon('file', 'w-4 h-4') %> <%= e.original_name || "Ma'lumotnoma" %></a><% } %>
+    <% if (e.status === 'pending') { %>
+    <div class="mt-4 flex flex-col gap-2 sm:flex-row">
+      <form method="post" action="/admin/excuses/<%= e.id %>/approve"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="btn btn-success w-full sm:w-auto"><%- icon('check', 'w-4 h-4') %> Tasdiqlash</button></form>
+      <form method="post" action="/admin/excuses/<%= e.id %>/reject" class="flex flex-1 gap-2"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input name="comment" maxlength="500" class="input flex-1" placeholder="Rad etish sababi"><button type="submit" class="btn btn-secondary">Rad etish</button></form>
+    </div>
+    <% } else { %>
+    <p class="mt-3 text-xs text-slate-500"><%= e.reviewer_name %> · <%= fmt.dateTime(e.reviewed_at) %><%= e.status === 'approved' ? ' · ' + e.affected + " ta dars «sababli» qilindi" : '' %><%= e.comment ? ' · ' + e.comment : '' %></p>
+    <% } %>
+  </section>
+  <% }) %>
+</div>
+<%- include('../partials/bottom') %>

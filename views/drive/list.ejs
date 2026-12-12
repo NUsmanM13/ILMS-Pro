@@ -1,0 +1,30 @@
+<%- include('../partials/top') %>
+<%- include('../partials/page-header', { title: 'Fayllar tizimi', subtitle: "Mavzular bo'yicha dars materiallari va uyga vazifalar. Vazifa javoblaringizni tegishli papkaga yuklang.", iconName: 'folder', crumbs: [{ label: 'Dashboard', href: '/dashboard' }, { label: 'Fayllar tizimi' }], actions: user.isStaff ? '<a href="/admin/r/folders/new" class="btn btn-primary">' + icon('plus', 'w-4 h-4') + ' Yangi papka</a>' : '' }) %>
+
+<form class="relative mb-6 max-w-md" method="get">
+  <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-400"><%- icon('search', 'w-4 h-4') %></span>
+  <input name="q" value="<%= q %>" placeholder="Papka qidirish…" class="input pl-10">
+</form>
+
+<% if (!folders.length) { %>
+  <%- include('../partials/empty', { emptyIcon: 'folder', emptyTitle: "Papkalar yo'q", emptyText: q ? 'Qidiruv natija bermadi.' : "O'qituvchi tez orada materiallar yuklaydi.", emptyAction: '' }) %>
+<% } %>
+
+<div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+  <% folders.forEach(function (f, i) { var colors = ['from-amber-400 to-orange-500', 'from-sky-400 to-blue-500', 'from-violet-400 to-purple-500', 'from-emerald-400 to-teal-500', 'from-rose-400 to-pink-500']; %>
+  <a href="/drive/folder/<%= f.id %>" class="reveal group card card-hover p-5">
+    <div class="flex items-start justify-between">
+      <span class="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br <%= colors[i % colors.length] %> text-white shadow-md transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110"><%- icon('folder', 'w-7 h-7') %></span>
+      <% if (f.tasks_count) { %><span class="badge badge-amber"><%= f.tasks_count %> vazifa</span><% } %>
+    </div>
+    <h3 class="mt-4 font-bold text-slate-900 group-hover:text-brand-700 dark:text-white"><%= f.name %></h3>
+    <p class="mt-1 line-clamp-2 min-h-10 text-sm text-slate-500"><%= f.description || '—' %></p>
+    <div class="mt-4 flex items-center gap-4 border-t border-slate-100 pt-4 text-xs text-slate-500 dark:border-slate-800">
+      <span class="flex items-center gap-1"><%- icon('file', 'w-3.5 h-3.5') %> <%= f.materials_count %> material</span>
+      <span class="flex items-center gap-1"><%- icon('upload', 'w-3.5 h-3.5') %> <%= user.isStaff ? f.all_count : f.my_count %> <%= user.isStaff ? 'javob' : 'yuborilgan' %></span>
+      <span class="ml-auto"><%= f.last_upload ? fmt.relative(f.last_upload) : '' %></span>
+    </div>
+  </a>
+  <% }) %>
+</div>
+<%- include('../partials/bottom') %>

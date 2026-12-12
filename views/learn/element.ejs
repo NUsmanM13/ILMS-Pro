@@ -1,0 +1,238 @@
+<%- include('../partials/top', { bare: true }) %>
+<%- include('../partials/gov-strip') %>
+<%
+  var base = '/learn/' + mode.key;
+  var done = node.completed;
+  var LV = { 1: ['Oddiy', 'badge-green'], 2: ["O'rtacha", 'badge-amber'], 3: ['Murakkab', 'badge-red'] };
+  var pct = function (x) { return x == null ? '—' : Math.round(x * 100) + '%'; };
+  var retake = typeof retakeMode !== 'undefined' && retakeMode;
+%>
+<div class="min-h-screen bg-slate-50 dark:bg-slate-950">
+  <%# ===== Yuqori panel ===== %>
+  <header class="no-print sticky top-0 z-40 border-b border-slate-200/70 bg-white/80 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-950/80">
+    <div class="flex h-16 items-center gap-3 px-4 sm:px-6">
+      <button type="button" class="btn-icon btn-ghost lg:hidden" data-sidebar-open aria-label="Mundarija"><%- icon('list') %></button>
+      <a href="<%= base %>/course/<%= course.id %>" class="btn-icon btn-ghost hidden lg:inline-flex" title="Kursga qaytish"><%- icon('arrowLeft') %></a>
+      <div class="min-w-0 flex-1">
+        <p class="truncate text-xs font-semibold <%= mode.textCls %>"><%= mode.name %> · <%= course.title %></p>
+        <p class="truncate text-sm font-bold text-slate-900 dark:text-white"><%= element.title %></p>
+      </div>
+      <div class="hidden w-56 items-center gap-3 md:flex">
+        <div class="progress flex-1"><span class="bg-gradient-to-r <%= mode.gradient %>" style="width:0" data-width="<%= tree.percent %>"></span></div>
+        <span class="text-xs font-bold text-slate-600 dark:text-slate-300"><%= tree.percent %>%</span>
+      </div>
+      <button type="button" class="btn-icon btn-ghost" data-theme-toggle aria-label="Mavzu"><span class="dark:hidden"><%- icon('moon') %></span><span class="hidden dark:inline"><%- icon('sun') %></span></button>
+      <a href="/dashboard" class="btn-icon btn-ghost" title="Dashboard"><%- icon('home') %></a>
+    </div>
+    <div class="h-0.5 bg-slate-100 md:hidden dark:bg-slate-800"><span class="block h-full bg-gradient-to-r <%= mode.gradient %>" style="width:0" data-width="<%= tree.percent %>"></span></div>
+  </header>
+
+  <div class="lg:grid lg:grid-cols-[22rem_1fr]">
+    <%# ===== Mundarija ===== %>
+    <div id="sidebar-backdrop" class="fixed inset-0 z-40 hidden bg-slate-950/50 backdrop-blur-sm lg:hidden" data-sidebar-close></div>
+    <aside id="sidebar" class="no-print fixed inset-y-0 left-0 z-50 w-[22rem] max-w-[88vw] -translate-x-full overflow-y-auto border-r border-slate-200/70 bg-white transition-transform duration-300 scrollbar-thin lg:sticky lg:top-16 lg:z-0 lg:h-[calc(100vh-4rem)] lg:max-w-none lg:translate-x-0 dark:border-slate-800 dark:bg-slate-900">
+      <div class="flex items-center justify-between p-5 pb-3">
+        <div>
+          <p class="text-xs font-bold tracking-wider text-slate-400 uppercase">Mundarija</p>
+          <p class="mt-0.5 text-sm font-semibold text-slate-700 dark:text-slate-200"><%= mode.key === 'neural' ? tree.essentialDone + '/' + tree.essentialTotal + ' majburiy element' : tree.done + '/' + tree.total + ' element' %> o'zlashtirildi</p>
+        </div>
+        <button type="button" class="btn-icon btn-ghost lg:hidden" data-sidebar-close aria-label="Yopish"><%- icon('x') %></button>
+      </div>
+      <nav class="px-3 pb-8">
+        <% tree.modules.forEach(function (m, mi) { %>
+        <% var hasCur = m.plans.some(function (p) { return p.elements.some(function (e) { return e.id === element.id; }); }) || m.loose.some(function (e) { return e.id === element.id; }); %>
+        <details class="group/m mt-1" <%= hasCur || tree.modules.length <= 4 ? 'open' : '' %>>
+          <summary class="flex cursor-pointer list-none items-center gap-2 rounded-lg px-2 py-2 hover:bg-slate-50 dark:hover:bg-slate-800 [&::-webkit-details-marker]:hidden">
+            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg <%= m.done === m.total && m.total ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' %> text-[11px] font-bold"><%= mi + 1 %></span>
+            <span class="flex-1 truncate text-xs font-bold tracking-wide text-slate-500 uppercase" title="<%= m.title %>"><%= m.title %></span>
+            <span class="text-[11px] font-semibold text-slate-400"><%= m.done %>/<%= m.total %></span>
+            <%- icon('chevronDown', 'w-3.5 h-3.5 text-slate-400 transition group-open/m:rotate-180') %>
+          </summary>
+          <% var groups = (m.loose.length ? [{ title: null, elements: m.loose }] : []).concat(m.plans.filter(function (p) { return p.elements.length; })); %>
+          <% groups.forEach(function (gp) { %>
+          <% if (gp.title) { %><p class="mt-2 truncate px-3 text-[11px] font-semibold text-slate-400" title="<%= gp.title %>"><%= gp.title %></p><% } %>
+          <ul class="space-y-0.5">
+            <% gp.elements.forEach(function (e) { var cur = e.id === element.id; var locked = e.locked && !user.isStaff; %>
+            <li>
+              <a href="<%= locked ? '#' : base + '/element/' + e.id %>" class="group flex items-center gap-3 rounded-xl px-2.5 py-2 text-sm transition <%= cur ? 'bg-brand-50 font-semibold text-brand-700 ring-1 ring-brand-100 dark:bg-brand-500/10 dark:text-brand-300 dark:ring-brand-500/20' : locked ? 'pointer-events-none text-slate-400' : 'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800' %>">
+                <% if (e.completed) { %>
+                  <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white"><%- icon('check', 'w-3.5 h-3.5') %></span>
+                <% } else if (locked) { %>
+                  <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800"><%- icon('lock', 'w-3 h-3') %></span>
+                <% } else { %>
+                  <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 <%= cur ? 'border-brand-500' : 'border-slate-300 dark:border-slate-600' %>"><% if (cur) { %><span class="h-2 w-2 rounded-full bg-brand-500"></span><% } %></span>
+                <% } %>
+                <span class="min-w-0 flex-1 truncate"><%= e.title %></span>
+                <% if (mode.key === 'neural') { %><span class="font-mono text-[11px] <%= e.is_essential ? 'text-violet-600' : 'text-slate-400' %>" title="<%= e.is_essential ? 'Majburiy' : 'Qo‘shimcha' %>"><%= e.is_essential ? '1' : '0' %></span><% } %>
+                <% if (mode.key === 'elementar' && e.score != null) { %><span class="font-mono text-[11px] <%= e.score >= 0.6 ? 'text-emerald-600' : 'text-amber-600' %>">μ=<%= (+e.score).toFixed(1) %></span><% } %>
+                <% if (mode.key === 'adaptive' && e.level) { %><span class="badge <%= LV[e.level][1] %> !px-1.5 !py-0 text-[10px]"><%= LV[e.level][0] %></span><% } %>
+              </a>
+            </li>
+            <% }) %>
+          </ul>
+          <% }) %>
+        </details>
+        <% }) %>
+      </nav>
+    </aside>
+
+    <%# ===== Asosiy kontent ===== %>
+    <main id="main" class="min-w-0 px-4 py-8 sm:px-8 lg:px-12">
+      <div class="mx-auto max-w-3xl">
+        <div class="animate-fade-up">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="badge <%= mode.softCls %>"><%= moduleIdx + 1 %>-dars · <%= element.module_title %></span>
+            <% if (element.plan_title) { %><span class="badge badge-slate">Reja: <%= element.plan_title %></span><% } %>
+            <span class="badge badge-slate"><%- icon('clock', 'w-3 h-3') %> <%= element.duration_min %> daqiqa</span>
+            <% if (mode.key === 'adaptive' && element.level) { %><span class="badge <%= LV[element.level][1] %>"><%= element.level %>-daraja · <%= LV[element.level][0] %></span><% } %>
+            <% if (mode.key === 'neural') { %><span class="badge <%= element.is_essential ? 'badge-violet' : 'badge-slate' %>"><%= element.is_essential ? 'Majburiy element (1)' : "Qo'shimcha element (0)" %></span><% } %>
+            <% if (mode.key === 'elementar' && node.score != null) { %><span class="badge <%= node.score >= passMark ? 'badge-green' : 'badge-amber' %> font-mono">μ = <%= (+node.score).toFixed(2) %></span><% } %>
+            <% if (done) { %><span class="badge badge-green animate-pop"><%- icon('checkCircle', 'w-3.5 h-3.5') %> Bajarilgan</span><% } %>
+          </div>
+          <h1 class="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white"><%= element.title %></h1>
+          <p class="mt-2 text-sm text-slate-500"><%= node.index + 1 %>-o'quv element, jami <%= tree.total %> ta</p>
+        </div>
+
+        <% if (typeof neuroNode !== 'undefined' && neuroNode) { %>
+        <div class="mt-6 grid grid-cols-2 gap-2 text-center text-xs sm:grid-cols-4" data-neuro-node>
+          <div class="rounded-xl bg-slate-50 px-3 py-2 dark:bg-slate-800/60"><p class="font-mono text-base font-extrabold text-slate-900 dark:text-white"><%= Math.round(neuroNode.pKnow * 100) %>%</p><p class="text-slate-500">Bilish ehtimoli P(L)</p></div>
+          <div class="rounded-xl bg-slate-50 px-3 py-2 dark:bg-slate-800/60"><p class="font-mono text-base font-extrabold text-slate-900 dark:text-white"><%= neuroNode.R === null ? '—' : Math.round(neuroNode.R * 100) + '%' %></p><p class="text-slate-500">Eslab qolish R</p></div>
+          <div class="rounded-xl bg-slate-50 px-3 py-2 dark:bg-slate-800/60"><p class="font-mono text-base font-extrabold text-slate-900 dark:text-white"><%= Math.round(neuroNode.M * 100) %>%</p><p class="text-slate-500">Samarali o'zlashtirish M</p></div>
+          <div class="rounded-xl bg-slate-50 px-3 py-2 dark:bg-slate-800/60"><p class="font-mono text-base font-extrabold text-violet-600"><%= Math.round(neuroNode.pHat * 100) %>%</p><p class="text-slate-500">Muvaffaqiyat bashorati p̂</p></div>
+        </div>
+        <% } %>
+        <% if (recommended) { %>
+        <a href="<%= base %>/element/<%= recommended.id %><%= recommended.review ? '?review=1#quiz' : '' %>" class="mt-4 flex items-center gap-3 rounded-2xl bg-violet-50 p-4 text-sm text-violet-800 ring-1 ring-violet-100 transition hover:bg-violet-100 dark:bg-violet-500/10 dark:text-violet-200 dark:ring-violet-500/20">
+          <%- icon('sparkles', 'w-5 h-5 shrink-0') %><span class="flex-1"><b><%= recommended.kind %>:</b> <%= recommended.title %><span class="mt-0.5 block text-xs opacity-80"><%= recommended.reason %></span></span><%- icon('arrowRight', 'w-4 h-4') %>
+        </a>
+        <% } %>
+
+        <% if (video) { %>
+        <div class="reveal mt-8 overflow-hidden rounded-3xl bg-slate-900 shadow-lift ring-1 ring-slate-200 dark:ring-slate-800">
+          <div class="relative aspect-video">
+            <iframe src="<%= video %>" title="<%= element.title %>" class="absolute inset-0 h-full w-full" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          </div>
+        </div>
+        <% } %>
+
+        <% if (blocks.length || contentHtml) { %>
+        <article class="reveal card mt-8 p-6 sm:p-10">
+          <% if (blocks.length) { %><%- include('../partials/blocks', { blocks: blocks }) %><% } %>
+          <% if (contentHtml) { %><div class="prose-ilms <%= blocks.length ? 'mt-6' : '' %>"><%- contentHtml %></div><% } %>
+        </article>
+        <% } %>
+
+        <%# ===== Test ===== %>
+        <section id="quiz" class="reveal mt-8 scroll-mt-24">
+          <% if (questions.length) { %>
+          <div class="card overflow-hidden">
+            <div class="flex items-center gap-3 border-b border-slate-100 bg-gradient-to-r from-brand-50/80 to-sky-50/60 px-6 py-4 dark:border-slate-800 dark:from-brand-500/10 dark:to-violet-500/5">
+              <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 to-sky-500 text-white shadow-md"><%- icon('target', 'w-5 h-5') %></span>
+              <div class="flex-1">
+                <h2 class="font-bold text-slate-900 dark:text-white">Bilimni tekshirish</h2>
+                <p class="text-xs text-slate-500"><%= questions.length %> ta savol ·
+                  <% if (mode.key === 'elementar') { %>har biri <%= (1 / questions.length).toFixed(2) %> ball, o'zlashtirish chegarasi μ ≥ <%= passMark %><% } else if (mode.key === 'adaptive') { %>darajadan o'tish uchun kamida <%= Math.round(passMark * 100) %>%<% } else { %>o'zlashtirish chegarasi <%= Math.round(passMark * 100) %>%<% } %>
+                  <%= node.attempts ? ' · ' + node.attempts + ' urinish' : '' %></p>
+              </div>
+              <% if (done) { %><span class="badge badge-green"><%- icon('check', 'w-3.5 h-3.5') %> O'tildi</span><% } %>
+            </div>
+
+            <% if (quizResult) { %>
+              <div class="flex flex-wrap items-center gap-4 border-b border-slate-100 px-6 py-4 dark:border-slate-800 <%= quizResult.passed ? 'bg-emerald-50/70 dark:bg-emerald-500/5' : 'bg-amber-50/70 dark:bg-amber-500/5' %>" data-quiz-result>
+                <div class="text-center"><p class="font-mono text-2xl font-extrabold <%= quizResult.passed ? 'text-emerald-600' : 'text-amber-600' %>"><%= mode.key === 'elementar' ? 'μ = ' + quizResult.score.toFixed(1) : Math.round(quizResult.score * 100) + '%' %></p><p class="text-xs text-slate-500"><%= quizResult.correctCount %> / <%= quizResult.total %> to'g'ri</p></div>
+                <div class="min-w-0 flex-1 text-sm">
+                  <% if (quizResult.fuzzy) { %><p>Lingvistik baho: <b><%= quizResult.fuzzy.label %></b> <span class="font-mono text-xs text-slate-500">(past <%= quizResult.fuzzy.mu.low.toFixed(2) %> · o'rta <%= quizResult.fuzzy.mu.mid.toFixed(2) %> · yuqori <%= quizResult.fuzzy.mu.high.toFixed(2) %>)</span></p><% } %>
+                  <p class="<%= quizResult.passed ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300' %>"><%= quizResult.passed ? (mode.key === 'adaptive' ? 'Daraja o‘zlashtirildi — keyingi daraja ochildi.' : 'O‘quv element o‘zlashtirildi.') : 'Chegaraga yetmadi — materialni qayta o‘qib, yana urinib ko‘ring.' %></p>
+                  <% if (quizResult.lowerLevel) { %><a href="<%= base %>/element/<%= quizResult.lowerLevel.id %>" class="mt-1 inline-flex items-center gap-1 font-semibold text-brand-600 hover:underline"><%- icon('arrowLeft', 'w-4 h-4') %> Pastroq darajani takrorlash: <%= quizResult.lowerLevel.title %></a><% } %>
+                </div>
+              </div>
+            <% } %>
+            <% if (done && !(typeof reviewMode !== 'undefined' && reviewMode) && !retake) { %>
+              <div class="flex flex-col items-center px-6 py-10 text-center">
+                <div class="relative">
+                  <div class="absolute inset-0 animate-ping rounded-full bg-emerald-400/30 [animation-duration:2s]"></div>
+                  <span class="relative flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 to-teal-500 text-white shadow-lg animate-pop"><%- icon('check', 'w-10 h-10') %></span>
+                </div>
+                <h3 class="mt-6 text-xl font-bold text-slate-900 dark:text-white"><%= mode.key === 'adaptive' ? 'Daraja' : 'O‘quv element' %> muvaffaqiyatli o'zlashtirildi!</h3>
+                <% if (mode.key === 'elementar' && node.score != null) { %><p class="mt-1 font-mono text-sm text-slate-600">Eng yaxshi natija μ = <%= (+node.score).toFixed(2) %></p><% } %>
+                <p class="mt-1 text-sm text-slate-500"><%= node.completed_at ? fmt.dateTime(node.completed_at) : '' %></p>
+                <div class="mt-6 flex flex-wrap justify-center gap-2">
+                <% if (nextEl) { %>
+                  <a href="<%= base %>/element/<%= nextEl.id %>" class="btn btn-gradient">Keyingi dars <%- icon('arrowRight', 'w-4 h-4') %></a>
+                <% } else { %>
+                  <a href="<%= base %>/course/<%= course.id %>" class="btn btn-gradient"><%- icon('trophy', 'w-4 h-4') %> Kurs sahifasiga</a>
+                <% } %>
+                <% if (mode.key === 'neural' && !user.isStaff) { %>
+                  <a href="<%= base %>/element/<%= element.id %>?review=1#quiz" class="btn btn-secondary" data-review-link><%- icon('refresh', 'w-4 h-4') %> Takrorlash testi</a>
+                <% } %>
+                <% if (mode.key === 'elementar' && !user.isStaff && node.score != null && node.score < 1) { %>
+                  <a href="<%= base %>/element/<%= element.id %>?retake=1#quiz" class="btn btn-secondary" data-retake-link><%- icon('refresh', 'w-4 h-4') %> Qayta topshirish (μ ni oshirish)</a>
+                <% } %>
+                </div>
+              </div>
+            <% } else { %>
+              <form method="post" action="<%= base %>/element/<%= element.id %>/answer" class="space-y-5 p-6 sm:p-8" data-quiz-form>
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <% if (done) { %><p class="rounded-xl bg-violet-50 p-3 text-sm text-violet-800 dark:bg-violet-500/10 dark:text-violet-200">Takrorlash rejimi: natija bilim modeli (BKT) va xotira barqarorligini yangilaydi, dars holati o'zgarmaydi.</p><% } %>
+                <% if (retake) { %><p class="rounded-xl bg-sky-50 p-3 text-sm text-sky-800 dark:bg-sky-500/10 dark:text-sky-200">Qayta topshirish: eng yaxshi μ saqlanadi, fuzzy baho avtomatik qayta hisoblanadi.</p><% } %>
+                <% questions.forEach(function (q, qi) { var r = quizResult && quizResult.results[q.id]; %>
+                  <%- include('../partials/question', { q: q, qi: qi, r: r }) %>
+                <% }) %>
+                <div class="flex flex-col-reverse items-stretch gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
+                  <p class="text-xs text-slate-500">💡 Natija avtomatik hisoblanadi: har bir to'g'ri javob <%= questions.length ? (1 / questions.length).toFixed(2) : '' %> ball.</p>
+                  <button type="submit" class="btn btn-gradient btn-lg" data-loading="Tekshirilmoqda…"><%- icon('checkCircle', 'w-5 h-5') %> Javobni tekshirish</button>
+                </div>
+              </form>
+            <% } %>
+          </div>
+          <% } else { %>
+          <div class="card flex flex-col items-center gap-4 p-8 text-center sm:flex-row sm:text-left">
+            <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl <%= done ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10' : 'bg-brand-50 text-brand-600 dark:bg-brand-500/10' %>"><%- icon(done ? 'checkCircle' : 'book', 'w-7 h-7') %></span>
+            <div class="flex-1">
+              <h2 class="font-bold text-slate-900 dark:text-white"><%= done ? 'Dars bajarilgan' : 'Materialni o\'rgandingizmi?' %></h2>
+              <p class="text-sm text-slate-500"><%= done ? 'Ajoyib! Keyingi darsga o\'tishingiz mumkin.' : "Bu darsda test yo'q — o'qib bo'lgach, bajarilgan deb belgilang." %></p>
+            </div>
+            <% if (!done) { %>
+            <form method="post" action="<%= base %>/element/<%= element.id %>/complete">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button type="submit" class="btn btn-success btn-lg"><%- icon('check', 'w-5 h-5') %> Bajarildi</button>
+            </form>
+            <% } %>
+          </div>
+          <% } %>
+        </section>
+
+        <%# ===== Shaxsiy qaydlar ===== %>
+        <section class="reveal card mt-8 p-6">
+          <div class="mb-3 flex items-center justify-between">
+            <h2 class="flex items-center gap-2 font-bold text-slate-900 dark:text-white"><%- icon('note', 'w-5 h-5 text-amber-500') %> Shaxsiy qaydlarim</h2>
+            <span class="text-xs text-slate-400" data-note-status><%= note.updated_at ? 'Saqlangan: ' + fmt.relative(note.updated_at) : 'Avtomatik saqlanadi' %></span>
+          </div>
+          <textarea data-note="<%= element.id %>" rows="4" maxlength="20000" class="input resize-y bg-amber-50/40 ring-amber-100 focus:ring-amber-400 dark:bg-amber-500/5 dark:ring-amber-500/20" placeholder="Muhim fikrlar, savollar, formulalar…"><%= note.body %></textarea>
+        </section>
+
+        <%# ===== Navigatsiya ===== %>
+        <nav class="mt-8 grid gap-3 sm:grid-cols-2">
+          <% if (prev) { %>
+          <a href="<%= base %>/element/<%= prev.id %>" class="group card card-hover flex items-center gap-3 p-4">
+            <span class="btn-icon bg-slate-100 text-slate-500 group-hover:bg-brand-50 group-hover:text-brand-600 dark:bg-slate-800"><%- icon('arrowLeft', 'w-4 h-4') %></span>
+            <span class="min-w-0"><span class="block text-xs text-slate-400">Oldingi</span><span class="block truncate text-sm font-semibold text-slate-800 dark:text-slate-100"><%= prev.title %></span></span>
+          </a>
+          <% } else { %><span class="hidden sm:block"></span><% } %>
+          <% if (nextEl) { var nLocked = nextEl.locked && !user.isStaff && !done; %>
+          <a href="<%= nLocked ? '#quiz' : base + '/element/' + nextEl.id %>" class="group card card-hover flex items-center justify-end gap-3 p-4 text-right <%= nLocked ? 'opacity-60' : '' %>">
+            <span class="min-w-0"><span class="block text-xs text-slate-400"><%= nLocked ? 'Qulflangan — avval testni yeching' : 'Keyingi' %></span><span class="block truncate text-sm font-semibold text-slate-800 dark:text-slate-100"><%= nextEl.title %></span></span>
+            <span class="btn-icon bg-slate-100 text-slate-500 group-hover:bg-brand-50 group-hover:text-brand-600 dark:bg-slate-800"><%- icon(nLocked ? 'lock' : 'arrowRight', 'w-4 h-4') %></span>
+          </a>
+          <% } else { %>
+          <a href="<%= base %>/course/<%= course.id %>" class="group card card-hover flex items-center justify-end gap-3 p-4 text-right">
+            <span><span class="block text-xs text-slate-400">Kurs yakuni</span><span class="block text-sm font-semibold text-slate-800 dark:text-slate-100">Kurs sahifasiga qaytish</span></span>
+            <span class="btn-icon bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10"><%- icon('flag', 'w-4 h-4') %></span>
+          </a>
+          <% } %>
+        </nav>
+      </div>
+    </main>
+  </div>
+</div>
+<%- include('../partials/bottom', { bare: true }) %>

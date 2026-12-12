@@ -1,0 +1,19 @@
+<%- include('partials/top', { bare: !user }) %>
+<% if (!user) { %><div class="flex min-h-screen flex-col bg-slate-50 dark:bg-slate-950"><%- include('partials/public-header') %><% } %>
+<div class="relative flex <%= user ? 'min-h-[60vh]' : 'flex-1' %> items-center justify-center overflow-hidden px-6 py-16">
+  <div class="pointer-events-none absolute top-1/2 left-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-400/20 blur-3xl animate-float"></div>
+  <div class="relative max-w-lg text-center animate-fade-up">
+    <p class="text-gradient text-8xl font-extrabold tracking-tighter sm:text-9xl"><%= status %></p>
+    <h1 class="mt-4 text-2xl font-bold text-slate-900 dark:text-white">
+      <%= status === 404 ? 'Sahifa topilmadi' : status === 403 ? "Ruxsat yo'q" : status === 429 ? "Juda ko'p so'rov" : 'Xatolik yuz berdi' %>
+    </h1>
+    <p class="mt-3 text-slate-500"><%= message %></p>
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <a href="<%= user ? '/dashboard' : '/' %>" class="btn btn-primary"><%- icon('home', 'w-4 h-4') %> Bosh sahifa</a>
+      <a href="/" class="btn btn-secondary" data-back><%- icon('arrowLeft', 'w-4 h-4') %> Orqaga</a>
+    </div>
+    <% if (locals.detail) { %><pre class="mt-8 max-h-64 overflow-auto rounded-xl bg-slate-900 p-4 text-left text-xs text-rose-200"><%= detail %></pre><% } %>
+  </div>
+</div>
+<% if (!user) { %><%- include('partials/public-footer') %></div><% } %>
+<%- include('partials/bottom', { bare: !user }) %>

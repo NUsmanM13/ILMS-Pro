@@ -1,0 +1,11 @@
+<%- include('head') %>
+<body class="min-h-full <%= locals.bodyClass || '' %>">
+<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] btn btn-primary">Asosiy kontentga o'tish</a>
+<% if (!locals.bare) { %>
+<div class="min-h-screen lg:pl-72">
+  <%- include('sidebar') %>
+  <div class="flex min-h-screen flex-col">
+    <%- include('topbar') %>
+    <main id="main" class="flex-1 px-4 pt-6 sm:px-6 lg:px-10 <%= locals.panel === 'student' && user ? 'pb-24 lg:pb-16' : 'pb-16' %>">
+      <div class="mx-auto w-full max-w-7xl">
+<% } %>

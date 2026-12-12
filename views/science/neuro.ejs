@@ -1,0 +1,148 @@
+<%- include('../partials/top') %>
+<%
+  var home = panel === 'admin' ? '/admin' : '/teacher';
+  var f3 = function (x) { return x === null || x === undefined || !isFinite(x) ? '—' : (+x).toFixed(3); };
+  var pc = function (x) { return x === null || x === undefined ? '—' : Math.round(x * 100) + '%'; };
+  var heat = function (v) {
+    if (v === null) return 'background:transparent';
+    var h = Math.round(v * 130); // 0 → qizil, 1 → yashil
+    return 'background:hsl(' + h + ' 70% ' + (88 - v * 30) + '%);color:#0f172a';
+  };
+%>
+<%- include('../partials/page-header', { title: 'Neyrotarmoq modeli', subtitle: "Talabalar bilimini modellashtirish: Bayes bilim kuzatuvi (BKT), unutish egri chizig'i va ko'p qatlamli perseptron (MLP). Model o'quv tarixidan o'rganadi va har bir mavzuni o'zlashtirish ehtimolini bashorat qiladi.", iconName: 'hub', crumbs: [{ label: panel === 'admin' ? 'Boshqaruv' : 'Bosh sahifa', href: home }, { label: 'Neyrotarmoq modeli' }], actions: '' }) %>
+
+<div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <div class="reveal card card-pad"><p class="text-xs text-slate-500">O'quv hodisalari</p><p class="mt-1 font-mono text-2xl font-extrabold text-slate-900 dark:text-white"><%= stats.events %></p></div>
+  <div class="reveal card card-pad"><p class="text-xs text-slate-500">Talabalar</p><p class="mt-1 font-mono text-2xl font-extrabold text-slate-900 dark:text-white"><%= stats.students %></p></div>
+  <div class="reveal card card-pad"><p class="text-xs text-slate-500">O'qitish namunalari (1-urinish)</p><p class="mt-1 font-mono text-2xl font-extrabold text-slate-900 dark:text-white"><%= stats.samples %></p></div>
+  <div class="reveal card card-pad"><p class="text-xs text-slate-500">Faol model</p><p class="mt-1 font-mono text-2xl font-extrabold <%= model ? 'text-emerald-600' : 'text-amber-600' %>"><%= model ? '#' + model.id : "yo'q" %></p><p class="text-xs text-slate-500"><%= model ? model.created_at : "BKT bashorati ishlatilmoqda" %></p></div>
+</div>
+
+<% if (job) { %>
+<div class="mb-6 flex items-center gap-3 rounded-2xl p-4 text-sm ring-1 <%= job.status === 'done' ? 'bg-emerald-50 text-emerald-900 ring-emerald-200' : job.status === 'failed' ? 'bg-rose-50 text-rose-900 ring-rose-200' : 'bg-sky-50 text-sky-900 ring-sky-200' %>" role="status" <% if (['queued', 'running'].includes(job.status)) { %>data-job-poll="<%= base %>/neuro/job/<%= job.id %>.json"<% } %>>
+  <% if (['queued', 'running'].includes(job.status)) { %><span class="h-4 w-4 animate-spin rounded-full border-2 border-sky-300 border-t-sky-700"></span> Model fon rejimida o'qitilmoqda (Worker Thread) — sahifa natija tayyor bo'lgach avtomatik yangilanadi.
+  <% } else if (job.status === 'done' && job.result && job.result.ok) { %><%- icon('check', 'w-4 h-4') %> Model o'qitildi: <%= job.result.samples %> ta kuzatuv, test AUC = <%= (job.result.auc || 0).toFixed(3) %>.
+  <% } else { %><%- icon('alert', 'w-4 h-4') %> O'qitish natijasi: <%= (job.result && job.result.reason) || job.error || 'xato' %><% } %>
+</div>
+<% } %>
+<div class="mb-6 grid gap-6 lg:grid-cols-3">
+  <section class="reveal card card-pad lg:col-span-2">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <h2 class="font-bold text-slate-900 dark:text-white">Model sifati (talabalar bo'yicha 80/20 ajratilgan test to'plami)</h2>
+      <form method="post" action="<%= base %>/neuro/train" class="flex items-center gap-2">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <label class="text-xs text-slate-500" for="seed">seed</label><input id="seed" name="seed" type="number" value="42" min="1" max="99999" class="input !w-24 !py-1.5">
+        <button class="btn btn-primary" type="submit"><%- icon('refresh', 'w-4 h-4') %> Qayta o'qitish</button>
+      </form>
+    </div>
+    <% if (!model) { %>
+      <p class="rounded-xl bg-amber-50 p-4 text-sm text-amber-800 dark:bg-amber-500/10 dark:text-amber-200">Model hali o'qitilmagan. Kamida 40 ta birinchi urinish kuzatuvi to'plangach «Qayta o'qitish» tugmasini bosing.</p>
+    <% } else { var M = model.metrics; %>
+      <div class="overflow-x-auto"><table class="table">
+        <thead><tr><th>Model</th><th class="text-right">Aniqlik</th><th class="text-right">ROC AUC</th><th class="text-right">Log-loss</th><th class="text-right">Brier</th></tr></thead>
+        <tbody class="mono-nums text-sm">
+          <tr class="bg-violet-50/60 dark:bg-violet-500/10"><td class="font-sans font-semibold">Neyrotarmoq MLP <span class="text-xs text-slate-500"><%= M.architecture %></span></td><td class="text-right"><%= pc(M.test.accuracy) %></td><td class="text-right font-bold"><%= f3(M.test.auc) %></td><td class="text-right"><%= f3(M.test.logloss) %></td><td class="text-right"><%= f3(M.test.brier) %></td></tr>
+          <tr><td class="font-sans">Logistik regressiya (bazaviy)</td><td class="text-right"><%= pc(M.logistic.accuracy) %></td><td class="text-right"><%= f3(M.logistic.auc) %></td><td class="text-right"><%= f3(M.logistic.logloss) %></td><td class="text-right"><%= f3(M.logistic.brier) %></td></tr>
+          <tr><td class="font-sans">BKT + bilim grafi (bazaviy)</td><td class="text-right"><%= pc(M.bkt.accuracy) %></td><td class="text-right"><%= f3(M.bkt.auc) %></td><td class="text-right"><%= f3(M.bkt.logloss) %></td><td class="text-right"><%= f3(M.bkt.brier) %></td></tr>
+          <tr class="text-slate-500"><td class="font-sans text-xs">MLP — o'qitish to'plamida</td><td class="text-right"><%= pc(M.train.accuracy) %></td><td class="text-right"><%= f3(M.train.auc) %></td><td class="text-right"><%= f3(M.train.logloss) %></td><td class="text-right"><%= f3(M.train.brier) %></td></tr>
+        </tbody>
+      </table></div>
+      <% if (M.cv) { %>
+      <h3 class="mt-5 mb-2 text-sm font-bold text-slate-900 dark:text-white">5 qismli kross-validatsiya (talabalar bo'yicha), ROC AUC</h3>
+      <div class="grid gap-2 text-center text-xs sm:grid-cols-3">
+        <div class="rounded-xl bg-violet-50 p-2 dark:bg-violet-500/10"><p class="text-slate-500">MLP</p><p class="font-mono text-lg font-bold"><%= f3(M.cv.mlp.mean) %> ± <%= f3(M.cv.mlp.sd) %></p></div>
+        <div class="rounded-xl bg-slate-50 p-2 dark:bg-slate-800/60"><p class="text-slate-500">Logistik regressiya</p><p class="font-mono text-lg font-bold"><%= f3(M.cv.logistic.mean) %> ± <%= f3(M.cv.logistic.sd) %></p></div>
+        <div class="rounded-xl bg-slate-50 p-2 dark:bg-slate-800/60"><p class="text-slate-500">BKT + bilim grafi</p><p class="font-mono text-lg font-bold"><%= f3(M.cv.bkt.mean) %> ± <%= f3(M.cv.bkt.sd) %></p></div>
+      </div>
+      <p class="mt-2 text-xs text-slate-500">Juft t-mezon (qismlar bo'yicha AUC): MLP − logistik: t = <%= M.cv.mlpVsLogistic ? M.cv.mlpVsLogistic.t.toFixed(2) + ', p = ' + M.cv.mlpVsLogistic.p.toFixed(3) : '—' %>; MLP − BKT: t = <%= M.cv.mlpVsBkt ? M.cv.mlpVsBkt.t.toFixed(2) + ', p = ' + M.cv.mlpVsBkt.p.toFixed(3) : '—' %>. p ≥ 0,05 bo'lsa, ustunlik statistik tasdiqlanmagan — ko'proq ma'lumot kerak.</p>
+      <% } %>
+      <p class="mt-3 text-xs text-slate-500">O'qitish: <%= M.split.trainSamples %> namuna (<%= M.split.trainStudents %> talaba), test: <%= M.split.testSamples %> namuna (<%= M.split.testStudents %> talaba); ijobiy sinf ulushi <%= pc(M.split.positiveRate) %>; ≤ <%= M.epochs %> davr (erta to'xtatish: <%= M.bestEpoch %>-davr, validatsiya <%= M.valSamples %> namuna), Adam, L2 = 10⁻³, seed = <%= M.seed %>.</p>
+
+      <h3 class="mt-6 mb-2 text-sm font-bold text-slate-900 dark:text-white">Kalibrlash (ishonchlilik diagrammasi)</h3>
+      <div class="grid grid-cols-5 gap-2 text-center text-xs">
+        <% M.calibration.forEach(function (b) { %>
+        <div class="rounded-xl bg-slate-50 p-2 dark:bg-slate-800/60">
+          <p class="text-slate-500"><%= b.lo.toFixed(1) %>–<%= b.hi.toFixed(1) %></p>
+          <p class="font-mono font-bold text-slate-900 dark:text-white"><%= b.n ? pc(b.obs) : '—' %></p>
+          <p class="text-[10px] text-slate-400">bashorat <%= b.n ? pc(b.pred) : '—' %> · n=<%= b.n %></p>
+        </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </section>
+
+  <section class="reveal card card-pad">
+    <h2 class="mb-3 font-bold text-slate-900 dark:text-white">Belgilar ahamiyati (ΔAUC)</h2>
+    <% if (model) { var imp = model.metrics.importance.slice().sort(function (a, b) { return b.delta - a.delta; }); var mx = Math.max.apply(null, imp.map(function (x) { return Math.abs(x.delta); }).concat([0.001])); %>
+      <% imp.forEach(function (f) { %>
+      <div class="mb-2 text-xs">
+        <div class="flex justify-between"><span class="text-slate-600 dark:text-slate-300"><%= f.label %></span><span class="font-mono"><%= f.delta.toFixed(3) %></span></div>
+        <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><span class="block h-full rounded-full <%= f.delta >= 0 ? 'bg-violet-500' : 'bg-rose-400' %>" style="width:<%= Math.round(Math.abs(f.delta) / mx * 100) %>%"></span></div>
+      </div>
+      <% }) %>
+      <p class="mt-3 text-[11px] text-slate-500">Permutatsion ahamiyat: belgi qiymatlari test to'plamida tasodifiy aralashtirilganda AUC qanchaga kamayishi (5 marta o'rtacha).</p>
+    <% } else { %><p class="text-sm text-slate-500">Model o'qitilgach ko'rsatiladi.</p><% } %>
+  </section>
+</div>
+
+<section class="reveal card card-pad mb-6">
+  <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h2 class="font-bold text-slate-900 dark:text-white">Guruh bilim xaritasi</h2>
+      <p class="text-xs text-slate-500">Katak — samarali o'zlashtirish M = P(L₀) + (P(L) − P(L₀))·R(Δt), R = (1 + Δt/(9Sₛ))⁻¹. Ism ustiga bosing — talabaning shaxsiy tavsiyalari.</p>
+    </div>
+    <form method="get" class="flex flex-wrap gap-2">
+      <select name="course" class="input sm:w-72" data-autosubmit><% courses.forEach(function (c) { %><option value="<%= c.id %>" <%= c.id === courseId ? 'selected' : '' %>>[<%= c.mode %>] <%= c.title %></option><% }) %></select>
+      <select name="group" class="input sm:w-40" data-autosubmit><option value="0">Barcha guruhlar</option><% groups.forEach(function (g) { %><option value="<%= g.id %>" <%= g.id === groupId ? 'selected' : '' %>><%= g.name %></option><% }) %></select>
+      <% if (courseId) { %><a href="<%= base %>/neuro/graph/<%= courseId %>" class="btn btn-secondary"><%- icon('route', 'w-4 h-4') %> Bilim grafi</a><% } %>
+    </form>
+  </div>
+  <% if (!matrix || !matrix.rows.length) { %>
+    <p class="py-8 text-center text-sm text-slate-500">Bu kurs bo'yicha hali bilim holati yozuvlari yo'q.</p>
+  <% } else { %>
+  <div class="overflow-x-auto">
+    <table class="text-xs">
+      <thead><tr><th class="sticky left-0 z-10 bg-white p-2 text-left dark:bg-slate-900">Talaba</th>
+        <% matrix.elements.forEach(function (e, j) { %><th class="p-1 text-center font-mono font-semibold <%= e.is_essential ? 'text-violet-600' : 'text-slate-400' %>" title="<%= e.title %>"><%= j + 1 %></th><% }) %>
+        <th class="p-2 text-right">O'rt.</th></tr></thead>
+      <tbody>
+        <% matrix.rows.forEach(function (row) { var v = row.cells.filter(function (x) { return x !== null; }); %>
+        <tr><td class="sticky left-0 z-10 max-w-[12rem] truncate bg-white p-2 dark:bg-slate-900"><a class="font-medium hover:text-brand-600" href="<%= base %>/neuro/student/<%= row.user.id %>/<%= courseId %>"><%= row.user.name %></a></td>
+          <% row.cells.forEach(function (c, j) { %><td class="p-0.5"><span class="block h-7 w-9 rounded text-center font-mono text-[10px] leading-7" style="<%= heat(c) %>" title="<%= matrix.elements[j].title %>: <%= c === null ? 'kuzatuv yo\'q' : Math.round(c * 100) + '%' %>"><%= c === null ? '' : Math.round(c * 100) %></span></td><% }) %>
+          <td class="p-2 text-right font-mono font-bold"><%= v.length ? Math.round(v.reduce(function (a, b) { return a + b; }, 0) / v.length * 100) + '%' : '—' %></td></tr>
+        <% }) %>
+        <tr class="border-t border-slate-200 dark:border-slate-700"><td class="sticky left-0 bg-white p-2 font-semibold dark:bg-slate-900">Mavzu o'rtachasi</td>
+          <% matrix.colMean.forEach(function (c) { %><td class="p-0.5 text-center font-mono text-[10px] font-bold"><%= c === null ? '—' : Math.round(c * 100) %></td><% }) %><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ol class="mt-4 grid gap-x-6 gap-y-1 text-xs text-slate-500 sm:grid-cols-2 lg:grid-cols-3">
+    <% matrix.elements.forEach(function (e, j) { %><li><span class="font-mono font-bold <%= e.is_essential ? 'text-violet-600' : '' %>"><%= j + 1 %>.</span> <%= e.title %><%= e.is_essential ? ' ★' : '' %></li><% }) %>
+  </ol>
+  <% } %>
+</section>
+
+<div class="grid gap-6 lg:grid-cols-2">
+  <section class="reveal card card-pad text-sm">
+    <h2 class="mb-3 font-bold text-slate-900 dark:text-white">Model formulalari</h2>
+    <div class="space-y-2 font-mono text-xs text-slate-700 dark:text-slate-300" translate="no">
+      <p><b>BKT</b> (Corbett &amp; Anderson, 1995): P(L|1) = P(L)(1−S) / [P(L)(1−S) + (1−P(L))G]</p>
+      <p>P(L|0) = P(L)S / [P(L)S + (1−P(L))(1−G)];  P(L)ₜ₊₁ = P(L|obs) + (1−P(L|obs))·T</p>
+      <p>P(L₀) = <%= params.L0 %>, T = <%= params.T %>, S = <%= params.S %>, G = <%= params.G %></p>
+      <p><b>Unutish</b> (darajali model): R = (1 + Δt/(9·Sₛ))⁻¹;  Sₛ ← Sₛ(1 + 0.8k) (to'g'ri), Sₛ ← max(3, 0.5·Sₛ) (xato)</p>
+      <p><b>MLP</b>: p̂ = σ(w₃ᵀ tanh(W₂ tanh(W₁x + b₁) + b₂) + b₃);  L = −[y ln p̂ + (1−y) ln(1−p̂)] + λ‖W‖²</p>
+      <p><b>ZPD</b> (Vygotskiy; Wilson va boshq., 2019): U = exp(−(p̂ − <%= params.pStar %>)² / (2·0.1²))·(1 + 0.5·d)·(1 + 0.25·t)</p>
+    </div>
+  </section>
+  <section class="reveal card card-pad text-sm">
+    <h2 class="mb-3 font-bold text-slate-900 dark:text-white">Kirish belgilari (x₁…x₈)</h2>
+    <ol class="list-decimal space-y-1 pl-5 text-xs text-slate-600 dark:text-slate-300"><% FEATURES.forEach(function (f) { %><li><%= f.label %></li><% }) %></ol>
+    <% if (history.length > 1) { %>
+    <h3 class="mt-5 mb-2 text-xs font-bold text-slate-900 dark:text-white">Oldingi modellar</h3>
+    <table class="table text-xs"><thead><tr><th>#</th><th>Sana</th><th class="text-right">Namuna</th><th class="text-right">AUC</th></tr></thead><tbody class="mono-nums">
+      <% history.forEach(function (h) { %><tr><td><%= h.id %><%= h.is_active ? ' ●' : '' %></td><td><%= h.created_at %></td><td class="text-right"><%= h.samples %></td><td class="text-right"><%= f3(h.metrics.test.auc) %></td></tr><% }) %>
+    </tbody></table>
+    <% } %>
+  </section>
+</div>
+<%- include('../partials/bottom') %>

@@ -1,0 +1,27 @@
+<%- include('../partials/top') %>
+<%- include('../partials/page-header', { title: 'Ilmiy ishlar', subtitle: "Professor-o'qituvchilarning nashrlari: maqolalar, tezislar, monografiyalar, darsliklar va patentlar. O'qituvchilar o'z nashrlarini kabinetidan kiritadi.", iconName: 'book', crumbs: [{ label: 'Boshqaruv', href: '/admin' }, { label: 'Ilmiy ishlar' }], actions: '<a href="/admin/research' + qs(query, { format: 'xlsx' }) + '" class="btn btn-secondary">' + icon('download', 'w-4 h-4') + ' Excel</a><a href="/admin/r/publications/new" class="btn btn-primary">' + icon('plus', 'w-4 h-4') + ' Nashr</a>' }) %>
+<form method="get" class="mb-5"><select name="year" class="input sm:w-48" data-autosubmit><option value="">Barcha yillar</option><% years.forEach(function (y) { %><option <%= y === year ? 'selected' : '' %>><%= y %></option><% }) %></select></form>
+<div class="mb-6 grid gap-4 lg:grid-cols-3">
+  <section class="reveal card card-pad"><h2 class="mb-3 text-sm font-bold text-slate-900 dark:text-white">Indeksatsiya bo'yicha</h2>
+    <% Object.keys(PI).forEach(function (k) { var n = byIndex[k] || 0; %><div class="mb-2 flex items-center gap-3 text-sm"><span class="w-32"><%= PI[k] %></span><div class="progress flex-1"><span style="width:0" data-width="<%= list.length ? Math.round(n / list.length * 100) : 0 %>"></span></div><b class="w-6 text-right"><%= n %></b></div><% }) %>
+  </section>
+  <section class="reveal card card-pad"><h2 class="mb-3 text-sm font-bold text-slate-900 dark:text-white">Turi bo'yicha</h2>
+    <% Object.keys(PK).forEach(function (k) { var n = byKind[k] || 0; if (!n) return; %><div class="mb-1.5 flex justify-between text-sm"><span><%= PK[k] %></span><b><%= n %></b></div><% }) %>
+  </section>
+  <section class="reveal card card-pad"><h2 class="mb-3 text-sm font-bold text-slate-900 dark:text-white">Kafedralar bo'yicha</h2>
+    <% Object.keys(byDep).forEach(function (k) { %><div class="mb-1.5 flex justify-between text-sm"><span class="truncate pr-2"><%= k %></span><b><%= byDep[k] %></b></div><% }) %>
+  </section>
+</div>
+<div class="card overflow-hidden">
+  <div class="overflow-x-auto"><table class="table min-w-[50rem]">
+    <thead><tr><th>Nashr</th><th>Muallif</th><th>Turi</th><th>Yil</th><th>Indeksatsiya</th></tr></thead>
+    <tbody>
+      <% if (!list.length) { %><tr><td colspan="5" class="py-10 text-center text-slate-500">Nashrlar yo'q.</td></tr><% } %>
+      <% list.forEach(function (p) { %>
+      <tr><td class="max-w-md"><p class="font-medium"><%= p.title %></p><p class="text-xs text-slate-500"><%= p.venue %><%= p.doi ? ' · DOI ' + p.doi : '' %></p></td><td class="text-sm"><%= p.author_name %><br><span class="text-xs text-slate-400"><%= p.department_name %></span></td><td class="text-sm"><%= PK[p.kind] %></td><td><%= p.year %></td>
+        <td><span class="badge <%= p.indexing === 'scopus' || p.indexing === 'wos' ? 'badge-violet' : p.indexing === 'oak' ? 'badge-brand' : 'badge-slate' %>"><%= PI[p.indexing] %></span></td></tr>
+      <% }) %>
+    </tbody>
+  </table></div>
+</div>
+<%- include('../partials/bottom') %>

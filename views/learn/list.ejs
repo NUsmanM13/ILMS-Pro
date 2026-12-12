@@ -1,0 +1,64 @@
+<%- include('../partials/top') %>
+<%
+  var LEVELS = { beginner: "Boshlang'ich", intermediate: "O'rta", advanced: 'Yuqori' };
+  var STATUS = [['', 'Barchasi', counts.all], ['new', 'Yangi', counts.new], ['progress', 'Jarayonda', counts.progress], ['done', 'Tugatilgan', counts.done]];
+%>
+<%- include('../partials/page-header', { title: mode.title, subtitle: mode.tagline, iconName: mode.icon, crumbs: [{ label: "O'quv kurslari", href: '/learn' }, { label: mode.name }], actions: user.isStaff ? '<a href="/admin/r/courses/new?mode=' + mode.key + '" class="btn btn-primary">' + icon('plus', 'w-4 h-4') + " Yangi kurs</a>" : '' }) %>
+
+<div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+  <div class="inline-flex flex-wrap gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-900">
+    <% STATUS.forEach(function (s) { %>
+      <a href="<%= qs({ q: q }, { status: s[0] }) || '?' %>" class="tab <%= status === s[0] ? 'active' : '' %>"><%= s[1] %> <span class="rounded-md bg-slate-200/70 px-1.5 text-[10px] dark:bg-slate-700"><%= s[2] %></span></a>
+    <% }) %>
+  </div>
+  <form class="relative w-full sm:w-72" method="get">
+    <% if (status) { %><input type="hidden" name="status" value="<%= status %>"><% } %>
+    <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-400"><%- icon('search', 'w-4 h-4') %></span>
+    <input name="q" value="<%= q %>" placeholder="Kurs qidirish…" class="input pl-10">
+  </form>
+</div>
+
+<% if (!courses.length) { %>
+  <%- include('../partials/empty', { emptyIcon: mode.icon, emptyTitle: q ? 'Hech narsa topilmadi' : "Hozircha kurslar yo'q", emptyText: q ? "Boshqa so'z bilan qidirib ko'ring." : "Tez orada yangi kurslar qo'shiladi.", emptyAction: '' }) %>
+<% } %>
+
+<div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+  <% courses.forEach(function (c) { %>
+  <article class="reveal group card card-hover flex flex-col overflow-hidden">
+    <a href="/learn/<%= mode.key %>/course/<%= c.id %>" class="block">
+      <div class="relative">
+        <%- include('_cover', { course: c, modeMeta: mode, coverCls: 'h-40' }) %>
+        <div class="absolute top-3 left-3 flex gap-1.5">
+          <span class="badge bg-white/90 text-slate-700 backdrop-blur"><%= LEVELS[c.level] %></span>
+          <% if (!c.is_published) { %><span class="badge bg-amber-400 text-amber-950">Qoralama</span><% } %>
+        </div>
+        <% if (c.status === 'done') { %>
+          <span class="absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-emerald-500 text-white shadow-lg animate-pop"><%- icon('check', 'w-5 h-5') %></span>
+        <% } %>
+      </div>
+    </a>
+    <div class="flex flex-1 flex-col p-5">
+      <h3 class="text-lg leading-snug font-bold text-slate-900 dark:text-white"><a href="/learn/<%= mode.key %>/course/<%= c.id %>" class="hover:text-brand-600"><%= c.title %></a></h3>
+      <p class="mt-2 line-clamp-2 flex-1 text-sm text-slate-500 dark:text-slate-400"><%= c.description %></p>
+      <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+        <span class="flex items-center gap-1"><%- icon('layers', 'w-3.5 h-3.5') %> <%= c.modules_count %> modul</span>
+        <span class="flex items-center gap-1"><%- icon('file', 'w-3.5 h-3.5') %> <%= c.elements_count %> dars</span>
+        <span class="flex items-center gap-1"><%- icon('clock', 'w-3.5 h-3.5') %> ~<%= Math.max(1, Math.round(c.total_minutes / 60 * 10) / 10) %> soat</span>
+        <% if (c.learners) { %><span class="flex items-center gap-1"><%- icon('users', 'w-3.5 h-3.5') %> <%= c.learners %></span><% } %>
+      </div>
+      <div class="mt-4">
+        <div class="mb-1.5 flex items-center justify-between text-xs">
+          <span class="font-semibold text-slate-600 dark:text-slate-300"><%= mode.key === 'neural' ? c.done_essential + '/' + c.essential_count + ' muhim' : c.done_count + '/' + c.elements_count + ' dars' %></span>
+          <span class="font-bold <%= mode.textCls %>"><%= c.percent %>%</span>
+        </div>
+        <div class="progress"><span class="bg-gradient-to-r <%= mode.gradient %>" style="width:0" data-width="<%= c.percent %>"></span></div>
+      </div>
+      <a href="/learn/<%= mode.key %>/course/<%= c.id %>/continue" class="btn mt-5 w-full <%= c.status === 'new' ? 'btn-primary' : c.status === 'done' ? 'btn-secondary' : 'btn-gradient' %>">
+        <%- icon(c.status === 'done' ? 'refresh' : 'play', 'w-4 h-4') %>
+        <%= c.status === 'new' ? 'Boshlash' : c.status === 'done' ? 'Takrorlash' : 'Davom ettirish' %>
+      </a>
+    </div>
+  </article>
+  <% }) %>
+</div>
+<%- include('../partials/bottom') %>

@@ -1,0 +1,38 @@
+<%- include('../partials/top') %>
+<%
+  var isNew = !e.id;
+  var sel = function (role) { return (e.groups || []).filter(function (g) { return g.role === role; }).map(function (g) { return g.group_id; }); };
+  var egSel = sel('experimental'), cgSel = sel('control');
+  var err = function (k) { return errors[k] ? '<p class="mt-1 text-xs font-medium text-rose-600">' + errors[k] + '</p>' : ''; };
+%>
+<%- include('../partials/page-header', { title: isNew ? 'Yangi tajriba-sinov' : 'Tajribani tahrirlash', subtitle: '', iconName: 'flask', crumbs: [{ label: 'Pedagogik tajriba', href: base + '/experiments' }, { label: isNew ? 'Yangi' : e.title }], actions: '' }) %>
+<form method="post" class="reveal card card-pad grid max-w-4xl gap-5">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div><label class="label" for="title">Tajriba mavzusi *</label><input id="title" name="title" class="input" maxlength="300" required value="<%= e.title || '' %>"><%- err('title') %></div>
+  <div><label class="label" for="hypothesis">Ilmiy gipoteza</label><textarea id="hypothesis" name="hypothesis" rows="3" class="input" placeholder="Agar ... metodikasi qo'llanilsa, talabalarning ... ko'rsatkichi nazorat guruhiga nisbatan ahamiyatli oshadi."><%= e.hypothesis || '' %></textarea></div>
+  <div><label class="label" for="method">Tajriba metodikasi (TG da qo'llanilgan yondashuv)</label><textarea id="method" name="method" rows="3" class="input"><%= e.method || '' %></textarea></div>
+  <div class="grid gap-5 sm:grid-cols-2">
+    <div><label class="label" for="eg">Tajriba guruh(lar)i (TG) *</label>
+      <select id="eg" name="eg_groups" multiple size="6" class="input"><% groups.forEach(function (g) { %><option value="<%= g.id %>" <%= egSel.indexOf(g.id) >= 0 ? 'selected' : '' %>><%= g.name %></option><% }) %></select><%- err('eg_groups') %></div>
+    <div><label class="label" for="cg">Nazorat guruh(lar)i (NG) *</label>
+      <select id="cg" name="cg_groups" multiple size="6" class="input"><% groups.forEach(function (g) { %><option value="<%= g.id %>" <%= cgSel.indexOf(g.id) >= 0 ? 'selected' : '' %>><%= g.name %></option><% }) %></select><%- err('cg_groups') %></div>
+  </div>
+  <div class="grid gap-5 sm:grid-cols-2">
+    <div><label class="label" for="discipline_id">Fan (qaydnomadan avtomatik to'ldirish uchun)</label>
+      <select id="discipline_id" name="discipline_id" class="input"><option value="">—</option><% disciplines.forEach(function (d) { %><option value="<%= d.id %>" <%= d.id === e.discipline_id ? 'selected' : '' %>><%= d.name %></option><% }) %></select></div>
+    <div><label class="label" for="subject_id">Test banki (test natijalaridan to'ldirish uchun)</label>
+      <select id="subject_id" name="subject_id" class="input"><option value="">—</option><% subjects.forEach(function (d) { %><option value="<%= d.id %>" <%= d.id === e.subject_id ? 'selected' : '' %>><%= d.name %></option><% }) %></select></div>
+  </div>
+  <div class="grid gap-5 sm:grid-cols-4">
+    <div><label class="label" for="max_score">Maksimal ball *</label><input id="max_score" name="max_score" type="number" step="0.5" min="1" max="1000" class="input" value="<%= e.max_score %>"><%- err('max_score') %></div>
+    <div><label class="label" for="alpha">Ahamiyatlilik α</label><select id="alpha" name="alpha" class="input"><% [0.01, 0.05, 0.1].forEach(function (a) { %><option value="<%= a %>" <%= +e.alpha === a ? 'selected' : '' %>><%= a %></option><% }) %></select><%- err('alpha') %></div>
+    <div><label class="label" for="start_date">Boshlanish</label><input id="start_date" name="start_date" type="date" class="input" value="<%= e.start_date || '' %>"></div>
+    <div><label class="label" for="end_date">Tugash</label><input id="end_date" name="end_date" type="date" class="input" value="<%= e.end_date || '' %>"></div>
+  </div>
+  <div class="sm:w-1/2"><label class="label" for="stage">Bosqich</label><select id="stage" name="stage" class="input"><% Object.keys(STAGES).forEach(function (k) { %><option value="<%= k %>" <%= e.stage === k ? 'selected' : '' %>><%= STAGES[k] %></option><% }) %></select></div>
+  <div class="flex justify-end gap-2 border-t border-slate-100 pt-5 dark:border-slate-800">
+    <a href="<%= base %>/experiments<%= isNew ? '' : '/' + e.id %>" class="btn btn-secondary">Bekor qilish</a>
+    <button class="btn btn-primary" type="submit"><%- icon('check', 'w-4 h-4') %> Saqlash</button>
+  </div>
+</form>
+<%- include('../partials/bottom') %>

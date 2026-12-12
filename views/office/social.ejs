@@ -1,0 +1,26 @@
+<%- include('../partials/top') %>
+<%- include('../partials/page-header', { title: 'Ijtimoiy faollik', subtitle: "Talabalar ma'naviy-ma'rifiy, sport, ilmiy, volontyorlik va madaniy tadbirlardagi ishtiroki. Tyutor tasdiqlaydi.", iconName: 'heart', crumbs: [{ label: 'Boshqaruv', href: '/admin' }, { label: 'Ijtimoiy faollik' }], actions: '<a href="/admin/r/social_activities" class="btn btn-secondary">' + icon('list', 'w-4 h-4') + ' Barcha yozuvlar</a>' }) %>
+<div class="grid gap-6 lg:grid-cols-[1fr_22rem]">
+  <section class="reveal card overflow-hidden">
+    <h2 class="px-5 pt-5 font-bold text-slate-900 dark:text-white">Tasdiqlash kutilmoqda (<%= pending.length %>)</h2>
+    <ul class="divide-y divide-slate-100 dark:divide-slate-800">
+      <% pending.forEach(function (s) { %>
+      <li class="flex flex-wrap items-center gap-3 px-5 py-3 text-sm">
+        <span class="min-w-0 flex-1"><b><%= s.name %></b> <span class="text-xs text-slate-500"><%= s.grp %></span><br><%= s.title %> <span class="badge badge-slate"><%= CATS[s.category] %></span> <span class="text-xs text-slate-500"><%= fmt.date(s.date + ' 12:00:00') %></span></span>
+        <form method="post" action="/admin/social/<%= s.id %>" class="flex items-center gap-2"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="number" name="points" value="<%= s.points %>" min="0" max="100" class="input !w-20 !py-1.5" aria-label="Ball">
+          <button name="status" value="verified" class="btn btn-success !py-1.5" type="submit">Tasdiqlash</button>
+          <button name="status" value="rejected" class="btn btn-secondary !py-1.5" type="submit">Rad etish</button></form>
+      </li>
+      <% }) %>
+      <% if (!pending.length) { %><li class="px-5 py-8 text-center text-sm text-slate-500">Yangi yozuvlar yo'q</li><% } %>
+    </ul>
+  </section>
+  <aside class="space-y-4">
+    <section class="reveal card card-pad"><h2 class="mb-3 text-sm font-bold">Yo'nalishlar bo'yicha</h2><%- include('../partials/bars', { items: byCat, color: 'bg-rose-500' }) %></section>
+    <section class="reveal card card-pad"><h2 class="mb-3 text-sm font-bold">Faollar reytingi</h2>
+      <ol class="space-y-1.5 text-sm"><% ranking.forEach(function (r, i) { %><li class="flex gap-2"><span class="w-5 text-right font-mono text-slate-400"><%= i + 1 %></span><span class="min-w-0 flex-1 truncate"><%= r.name %> <span class="text-xs text-slate-400"><%= r.grp %></span></span><span class="font-mono font-bold"><%= r.pts %></span></li><% }) %></ol>
+    </section>
+  </aside>
+</div>
+<%- include('../partials/bottom') %>

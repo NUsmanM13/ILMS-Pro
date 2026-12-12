@@ -1,0 +1,141 @@
+<%- include('../partials/top') %>
+<%
+  var f2 = X.f2, fp = X.fp;
+  var G = a.groups;
+  var eg = e.groups.filter(function (g) { return g.role === 'experimental'; }).map(function (g) { return g.group_name || g.label; }).join(', ');
+  var cg = e.groups.filter(function (g) { return g.role === 'control'; }).map(function (g) { return g.group_name || g.label; }).join(', ');
+  var sig = function (c) { return c && c.main.p < a.alpha; };
+  var cmpTable = function (title, c) { return { title: title, c: c }; };
+%>
+<%- include('../partials/page-header', { title: e.title, subtitle: 'TG: ' + (eg || '—') + ' · NG: ' + (cg || '—') + ' · ' + STAGES[e.stage] + (e.discipline_name ? ' · ' + e.discipline_name : ''), iconName: 'flask', crumbs: [{ label: 'Pedagogik tajriba', href: base + '/experiments' }, { label: e.title }],
+  actions: '<button type="button" class="btn btn-secondary no-print" data-print>' + icon('printer', 'w-4 h-4') + ' Chop etish</button><a href="' + base + '/experiments/' + e.id + '/export" class="btn btn-secondary no-print">' + icon('download', 'w-4 h-4') + ' Excel hisobot</a><a href="' + base + '/experiments/' + e.id + '/edit" class="btn btn-secondary no-print">' + icon('edit', 'w-4 h-4') + ' Tahrirlash</a>' }) %>
+
+<% if (e.hypothesis || e.method) { %>
+<section class="reveal card card-pad mb-6 grid gap-4 text-sm md:grid-cols-2">
+  <% if (e.hypothesis) { %><div><h2 class="mb-1 text-xs font-bold tracking-wide text-slate-500 uppercase">Gipoteza</h2><p class="text-slate-700 dark:text-slate-200"><%= e.hypothesis %></p></div><% } %>
+  <% if (e.method) { %><div><h2 class="mb-1 text-xs font-bold tracking-wide text-slate-500 uppercase">Tajriba metodikasi</h2><p class="text-slate-700 dark:text-slate-200"><%= e.method %></p></div><% } %>
+</section>
+<% } %>
+
+<section class="reveal card card-pad mb-6" data-conclusions>
+  <h2 class="mb-3 font-bold text-slate-900 dark:text-white">Statistik xulosalar</h2>
+  <% if (!a.conclusions.length) { %><p class="text-sm text-slate-500">Xulosa uchun har bir guruhda kamida 2 tadan ball kiriting.</p><% } %>
+  <ul class="space-y-2">
+    <% a.conclusions.forEach(function (c) { %>
+    <li class="flex items-start gap-3 rounded-xl p-3 text-sm <%= c.ok === true ? 'bg-emerald-50 text-emerald-900 dark:bg-emerald-500/10 dark:text-emerald-100' : c.ok === false ? 'bg-rose-50 text-rose-900 dark:bg-rose-500/10 dark:text-rose-100' : 'bg-amber-50 text-amber-900 dark:bg-amber-500/10 dark:text-amber-100' %>">
+      <%- icon(c.ok === true ? 'checkCircle' : c.ok === false ? 'x' : 'alert', 'w-4 h-4 mt-0.5 shrink-0') %><span><%= c.text %></span>
+    </li>
+    <% }) %>
+  </ul>
+</section>
+
+<section class="reveal card mb-6 overflow-hidden">
+  <h2 class="px-5 pt-5 font-bold text-slate-900 dark:text-white">Tavsifiy statistika <span class="text-xs font-normal text-slate-500">(ballar 100 ballik shkalaga keltirilgan)</span></h2>
+  <div class="overflow-x-auto p-2"><table class="table min-w-[48rem] text-sm">
+    <thead><tr><th>Guruh</th><th>Bosqich</th><th class="text-right">n</th><th class="text-right">X̄</th><th class="text-right">s</th><th class="text-right">Me</th><th class="text-right">min–max</th><th class="text-right">Asimm.</th><th class="text-right">Ekstsess</th></tr></thead>
+    <tbody class="mono-nums text-xs">
+      <% [['experimental', 'TG'], ['control', 'NG']].forEach(function (r) { ['pre', 'post'].forEach(function (st) { var d = G[r[0]][st]; %>
+      <tr><td class="font-sans font-semibold <%= r[0] === 'experimental' ? 'text-violet-600' : '' %>"><%= r[1] %></td><td class="font-sans"><%= st === 'pre' ? 'Aniqlovchi' : 'Nazorat' %></td><td class="text-right"><%= d.n %></td><td class="text-right font-bold"><%= f2(d.mean) %></td><td class="text-right"><%= f2(d.sd) %></td><td class="text-right"><%= f2(d.median) %></td><td class="text-right"><%= d.n ? f2(d.min) + '–' + f2(d.max) : '—' %></td><td class="text-right"><%= f2(d.skew) %></td><td class="text-right"><%= f2(d.kurt) %></td></tr>
+      <% }) }) %>
+    </tbody>
+  </table></div>
+</section>
+
+<div class="mb-6 grid gap-6 lg:grid-cols-2">
+  <section class="reveal card card-pad">
+    <h2 class="mb-4 font-bold text-slate-900 dark:text-white">O'zlashtirish darajalari bo'yicha taqsimot</h2>
+    <% [['experimental', 'TG', 'bg-violet-500'], ['control', 'NG', 'bg-slate-400']].forEach(function (r) { ['pre', 'post'].forEach(function (st) { var cnt = G[r[0]][st + 'Levels']; var n = cnt.reduce(function (x, y) { return x + y; }, 0); %>
+    <div class="mb-3">
+      <p class="mb-1 text-xs font-semibold text-slate-600 dark:text-slate-300"><%= r[1] %> — <%= st === 'pre' ? 'aniqlovchi' : 'nazorat' %> (n = <%= n %>)</p>
+      <div class="flex h-6 overflow-hidden rounded-lg ring-1 ring-slate-100 dark:ring-slate-800">
+        <% cnt.forEach(function (c, i) { var w = n ? c / n * 100 : 0; if (!w) return; %><span class="flex items-center justify-center text-[10px] font-bold text-white <%= ['bg-rose-500', 'bg-amber-500', 'bg-sky-500', 'bg-emerald-500'][i] %>" style="width:<%= w %>%" title="<%= X.LEVELS[i].label %>: <%= c %>"><%= Math.round(w) %>%</span><% }) %>
+      </div>
+    </div>
+    <% }) }) %>
+    <div class="mt-3 flex flex-wrap gap-3 text-[11px] text-slate-500"><% X.LEVELS.forEach(function (l, i) { %><span class="flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-sm <%= ['bg-rose-500', 'bg-amber-500', 'bg-sky-500', 'bg-emerald-500'][i] %>"></span><%= l.label %> (<%= l.min %><%= isFinite(l.max) ? '–' + (l.max - 1) : '+' %>)</span><% }) %></div>
+  </section>
+  <section class="reveal card card-pad text-sm">
+    <h2 class="mb-4 font-bold text-slate-900 dark:text-white">O'sish ko'rsatkichlari</h2>
+    <table class="table text-xs"><thead><tr><th></th><th class="text-right">TG</th><th class="text-right">NG</th></tr></thead><tbody class="mono-nums">
+      <tr><td class="font-sans">Δ = X̄post − X̄pre</td><td class="text-right"><%= f2(G.experimental.delta) %></td><td class="text-right"><%= f2(G.control.delta) %></td></tr>
+      <tr><td class="font-sans">Hake ⟨g⟩ (guruh o'rtachasi)</td><td class="text-right"><%= f2(G.experimental.hake) %></td><td class="text-right"><%= f2(G.control.hake) %></td></tr>
+      <tr><td class="font-sans">Hake ⟨g⟩ (individual o'rtacha)</td><td class="text-right"><%= f2(G.experimental.hakeIndividual) %></td><td class="text-right"><%= f2(G.control.hakeIndividual) %></td></tr>
+      <tr><td class="font-sans">Juft t (pre → post)</td><td class="text-right"><%= G.experimental.paired ? f2(G.experimental.paired.t) + ' (' + fp(G.experimental.paired.p) + ')' : '—' %></td><td class="text-right"><%= G.control.paired ? f2(G.control.paired.t) + ' (' + fp(G.control.paired.p) + ')' : '—' %></td></tr>
+      <tr><td class="font-sans">Juftlangan kuzatuvlar</td><td class="text-right"><%= G.experimental.pairedN %></td><td class="text-right"><%= G.control.pairedN %></td></tr>
+    </tbody></table>
+    <div class="mt-4 grid grid-cols-2 gap-3 text-center">
+      <div class="rounded-2xl bg-violet-50 p-3 dark:bg-violet-500/10"><p class="text-xs text-slate-500">η = X̄TG / X̄NG</p><p class="font-mono text-2xl font-extrabold text-violet-700 dark:text-violet-300"><%= f2(a.eta) %></p></div>
+      <div class="rounded-2xl bg-violet-50 p-3 dark:bg-violet-500/10"><p class="text-xs text-slate-500">η* (dastlabki farqni hisobga olib)</p><p class="font-mono text-2xl font-extrabold text-violet-700 dark:text-violet-300"><%= f2(a.etaRel) %></p></div>
+    </div>
+  </section>
+</div>
+
+<div class="mb-6 grid gap-6 lg:grid-cols-3">
+  <% [cmpTable('Aniqlovchi bosqich: TG vs NG', a.stages.pre), cmpTable('Nazorat bosqichi: TG vs NG', a.stages.post), cmpTable("O'sishlar: TG vs NG", a.gain)].forEach(function (b) { var c = b.c; %>
+  <section class="reveal card card-pad text-xs">
+    <h2 class="mb-3 flex items-center justify-between gap-2 text-sm font-bold text-slate-900 dark:text-white"><%= b.title %><% if (c) { %><span class="badge <%= sig(c) ? 'badge-emerald' : 'badge-slate' %>"><%= sig(c) ? 'ahamiyatli' : 'ahamiyatsiz' %></span><% } %></h2>
+    <% if (!c) { %><p class="text-slate-500">Ma'lumot yetarli emas (har guruhda ≥ 2).</p><% } else { %>
+    <dl class="space-y-1.5 mono-nums">
+      <div class="flex justify-between"><dt class="font-sans text-slate-500">Uelch t (ν)</dt><dd><%= f2(c.welch.t) %> (<%= f2(c.welch.df) %>)</dd></div>
+      <div class="flex justify-between"><dt class="font-sans text-slate-500">p (t)</dt><dd><%= fp(c.welch.p) %></dd></div>
+      <div class="flex justify-between"><dt class="font-sans text-slate-500">t kritik (α = <%= a.alpha %>)</dt><dd><%= f2(c.welch.tCrit) %></dd></div>
+      <div class="flex justify-between"><dt class="font-sans text-slate-500">X̄ farqi, 95% IO</dt><dd><%= f2(c.welch.diff) %> [<%= f2(c.welch.ci[0]) %>; <%= f2(c.welch.ci[1]) %>]</dd></div>
+      <div class="flex justify-between"><dt class="font-sans text-slate-500">Mann–Uitni U (z)</dt><dd><%= f2(c.mw.U) %> (<%= f2(c.mw.z) %>)</dd></div>
+      <div class="flex justify-between"><dt class="font-sans text-slate-500">p (U)</dt><dd><%= fp(c.mw.p) %></dd></div>
+      <% if (c.chi) { %>
+      <div class="flex justify-between"><dt class="font-sans text-slate-500">χ² (df), kritik</dt><dd><%= f2(c.chi.chi2) %> (<%= c.chi.df %>), <%= f2(c.chi.crit) %></dd></div>
+      <div class="flex justify-between"><dt class="font-sans text-slate-500">p (χ²)</dt><dd><%= fp(c.chi.p) %><%= c.chi.valid ? '' : ' *' %></dd></div>
+      <% } %>
+      <div class="flex justify-between"><dt class="font-sans text-slate-500">Cohen d [95% IO]</dt><dd><%= f2(c.d) %> [<%= f2(c.ci.lo) %>; <%= f2(c.ci.hi) %>]</dd></div>
+      <div class="flex justify-between"><dt class="font-sans text-slate-500">Hedges g</dt><dd><%= f2(c.g) %></dd></div>
+      <div class="flex justify-between"><dt class="font-sans text-slate-500">Levene W (p)</dt><dd><%= f2(c.lev.W) %> (<%= fp(c.lev.p) %>)</dd></div>
+      <div class="flex justify-between"><dt class="font-sans text-slate-500">Quvvat 1 − β</dt><dd><%= f2(c.power) %></dd></div>
+    </dl>
+    <p class="mt-3 text-[11px] text-slate-500">Asosiy mezon: <b><%= c.main.name %></b><%= c.nonNormal ? " (n < 15 yoki |asimmetriya| > 1 — noparametrik mezon tanlandi)" : '' %>.</p>
+    <% } %>
+  </section>
+  <% }) %>
+</div>
+
+<section class="reveal card card-pad mb-6 no-print" id="scores">
+  <div class="mb-4 flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <h2 class="font-bold text-slate-900 dark:text-white">Ishtirokchilar ballari</h2>
+      <p class="text-xs text-slate-500">Har bir talabaga anonim kod beriladi (T — tajriba, N — nazorat). Maksimal ball: <%= e.max_score %>. Bo'sh qoldirilgan katak — kuzatuv yo'q.</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <form method="post" action="<%= base %>/experiments/<%= e.id %>/autofill" class="flex flex-wrap items-center gap-2 rounded-xl bg-slate-50 p-2 dark:bg-slate-800/60">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <select name="source" class="input !w-auto !py-1.5 text-xs"><option value="tests">Test natijalari</option><option value="gradebook">Qaydnoma (JN+ON+YN)</option></select>
+        <select name="stage" class="input !w-auto !py-1.5 text-xs"><option value="pre">→ Aniqlovchi</option><option value="post">→ Nazorat</option></select>
+        <input type="date" name="from" class="input !w-auto !py-1.5 text-xs" aria-label="Dan"><input type="date" name="to" class="input !w-auto !py-1.5 text-xs" aria-label="Gacha">
+        <button class="btn btn-secondary !py-1.5 text-xs" type="submit"><%- icon('zap', 'w-3.5 h-3.5') %> To'ldirish</button>
+      </form>
+      <form method="post" action="<%= base %>/experiments/<%= e.id %>/import?_csrf=<%= encodeURIComponent(csrfToken) %>" enctype="multipart/form-data" class="flex items-center gap-2 rounded-xl bg-slate-50 p-2 dark:bg-slate-800/60">
+        <input type="file" name="file" accept=".xlsx,.csv" class="text-xs" required>
+        <button class="btn btn-secondary !py-1.5 text-xs" type="submit"><%- icon('upload', 'w-3.5 h-3.5') %> Import</button>
+      </form>
+    </div>
+  </div>
+  <form method="post" action="<%= base %>/experiments/<%= e.id %>/scores">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="overflow-x-auto"><table class="table min-w-[44rem] text-sm">
+      <thead><tr><th>Kod</th><th>Talaba</th><th>Guruh</th><th>Rol</th><th class="text-right">Aniqlovchi</th><th class="text-right">Nazorat</th><th class="text-right">O'sish</th></tr></thead>
+      <tbody>
+        <% if (!rows.length) { %><tr><td colspan="7" class="py-8 text-center text-slate-500">Guruhlarda talabalar yo'q.</td></tr><% } %>
+        <% rows.forEach(function (r) { %>
+        <tr><td class="font-mono text-xs"><%= r.code %></td><td><%= r.student ? r.student.name : '(import)' %></td><td class="text-xs"><%= r.eg ? (r.eg.group_name || r.eg.label) : '—' %></td>
+          <td><span class="badge <%= r.eg && r.eg.role === 'experimental' ? 'badge-violet' : 'badge-slate' %>"><%= r.eg && r.eg.role === 'experimental' ? 'TG' : 'NG' %></span></td>
+          <td class="text-right"><input name="pre_<%= r.code %>" value="<%= r.pre === null ? '' : r.pre %>" inputmode="decimal" class="input !w-20 !py-1 text-right font-mono" aria-label="<%= r.code %> aniqlovchi"></td>
+          <td class="text-right"><input name="post_<%= r.code %>" value="<%= r.post === null ? '' : r.post %>" inputmode="decimal" class="input !w-20 !py-1 text-right font-mono" aria-label="<%= r.code %> nazorat"></td>
+          <td class="text-right font-mono text-xs <%= r.pre !== null && r.post !== null ? (r.post >= r.pre ? 'text-emerald-600' : 'text-rose-600') : '' %>"><%= r.pre !== null && r.post !== null ? (r.post - r.pre > 0 ? '+' : '') + (Math.round((r.post - r.pre) * 100) / 100) : '' %></td></tr>
+        <% }) %>
+      </tbody>
+    </table></div>
+    <div class="mt-4 flex justify-end"><button class="btn btn-primary" type="submit"><%- icon('check', 'w-4 h-4') %> Ballarni saqlash</button></div>
+  </form>
+  <p class="mt-3 text-[11px] text-slate-500">Import fayli ustunlari: <span class="font-mono">Kod | Rol (T/N) | Oldin | Keyin</span>. Excel hisobotda talabalar faqat kod bilan ko'rsatiladi (anonimlashtirilgan).</p>
+</section>
+
+<form method="post" action="<%= base %>/experiments/<%= e.id %>/delete" class="no-print text-right" data-confirm="Tajriba va barcha ballar o'chirilsinmi?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="text-xs font-semibold text-rose-600 hover:underline" type="submit">Tajribani o'chirish</button></form>
+<%- include('../partials/bottom') %>

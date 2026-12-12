@@ -1,0 +1,7 @@
+<%# Parametrlar: fieldName, required, hint %>
+<label class="dropzone" data-dropzone>
+  <input type="file" name="<%= fieldName %>" class="sr-only" <%= locals.required ? 'required' : '' %> <%- locals.accept ? 'accept="' + accept + '"' : '' %>>
+  <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-brand-600 shadow-soft ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700"><%- icon('upload', 'w-6 h-6') %></span>
+  <span class="text-sm text-slate-600 dark:text-slate-300" data-file-label><b class="text-brand-600">Faylni tanlang</b> yoki shu yerga tashlang</span>
+  <span class="text-xs text-slate-400"><%= locals.hint || 'PDF, Word, ZIP, rasm, kod fayllari · maks. 25 MB' %></span>
+</label>

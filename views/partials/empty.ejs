@@ -1,0 +1,9 @@
+<div class="card flex flex-col items-center justify-center px-6 py-14 text-center animate-fade-in">
+  <div class="relative mb-5">
+    <div class="absolute inset-0 rounded-3xl bg-brand-400/30 blur-xl"></div>
+    <div class="relative flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-brand-50 to-sky-100 text-brand-600 ring-1 ring-brand-100 dark:from-brand-500/10 dark:to-sky-500/10 dark:ring-brand-500/20"><%- icon(locals.emptyIcon || 'sparkles', 'w-7 h-7') %></div>
+  </div>
+  <h3 class="text-lg font-bold text-slate-900 dark:text-white"><%= locals.emptyTitle || "Hozircha bo'sh" %></h3>
+  <% if (locals.emptyText) { %><p class="mt-1.5 max-w-sm text-sm text-slate-500"><%= emptyText %></p><% } %>
+  <% if (locals.emptyAction) { %><div class="mt-5"><%- emptyAction %></div><% } %>
+</div>

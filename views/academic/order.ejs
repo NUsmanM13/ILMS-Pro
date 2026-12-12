@@ -1,0 +1,59 @@
+<%- include('../partials/top') %>
+<% var needGroup = ['transfer_group', 'next_course', 'enroll', 'return_leave'].indexOf(o.kind) > -1; %>
+<% if (print) { %>
+<div class="mx-auto max-w-[210mm] bg-white p-10 text-[13px] leading-relaxed text-black">
+  <p class="text-center font-bold uppercase"><%= universityName %></p>
+  <p class="mt-4 text-center text-lg font-extrabold">BUYRUQ</p>
+  <div class="mt-2 flex justify-between"><span><%= o.date %></span><span>№ <%= o.number %></span></div>
+  <p class="mt-6 text-center font-bold"><%= o.title %></p>
+  <% if (o.body) { %><p class="mt-4 whitespace-pre-line"><%= o.body %></p><% } %>
+  <p class="mt-4 font-bold">BUYURAMAN:</p>
+  <ol class="mt-2 list-decimal space-y-1 pl-6">
+    <% o.items.forEach(function (i) { %><li><%= i.student_name %> (<%= i.prev_group_name || i.group_name || '—' %>)<%= i.new_group_name ? ' — ' + i.new_group_name + ' guruhiga' : '' %> — <%= OK[o.kind].toLowerCase() %><%= i.note ? '. ' + i.note : '' %>.</li><% }) %>
+  </ol>
+  <div class="mt-16 flex justify-between"><span>Rektor</span><span><%= o.signed_by || '______________________' %></span></div>
+</div>
+<div class="no-print fixed top-4 right-4"><button type="button" class="btn btn-primary" data-print><%- icon('printer', 'w-4 h-4') %> Chop etish</button></div>
+<% } else { %>
+<%- include('../partials/page-header', { title: 'Buyruq № ' + o.number, subtitle: o.date + ' · ' + OK[o.kind] + ' · ' + o.title, iconName: 'scroll', crumbs: [{ label: 'Buyruqlar', href: '/admin/r/orders' }, { label: '№ ' + o.number }],
+  actions: '<a href="/admin/r/orders/' + o.id + '/edit" class="btn btn-secondary">' + icon('edit', 'w-4 h-4') + ' Tahrirlash</a><a href="/admin/orders/' + o.id + '?print=1" target="_blank" class="btn btn-secondary">' + icon('printer', 'w-4 h-4') + ' Chop etish</a>' }) %>
+<% if (o.applied_at) { %>
+<div class="mb-6 flex items-center gap-3 rounded-2xl bg-emerald-50 p-4 text-sm text-emerald-800 ring-1 ring-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-200"><%- icon('checkCircle', 'w-5 h-5') %> Buyruq qo'llangan: <%= fmt.dateTime(o.applied_at) %>. Talabalar holati va guruhlari yangilangan.</div>
+<% } %>
+<div class="grid gap-6 xl:grid-cols-[1fr_22rem]">
+  <section class="reveal card overflow-hidden">
+    <h2 class="p-5 font-bold text-slate-900 dark:text-white">Buyruqdagi talabalar (<%= o.items.length %>)</h2>
+    <div class="overflow-x-auto"><table class="table">
+      <thead><tr><th>Talaba</th><th>Hozirgi guruh / holat</th><% if (needGroup) { %><th>Yangi guruh</th><% } %><th>Izoh</th><th></th></tr></thead>
+      <tbody>
+        <% if (!o.items.length) { %><tr><td colspan="5" class="py-8 text-center text-slate-500">Talabalar qo'shilmagan.</td></tr><% } %>
+        <% o.items.forEach(function (i) { %>
+        <tr><td class="font-semibold"><%= i.student_name %><br><span class="text-xs font-normal text-slate-400"><%= i.student_code %></span></td>
+          <td class="text-sm"><%= i.group_name || '—' %> · <%= SS[i.status || 'active'] %><% if (o.applied_at && i.prev_group_name) { %><br><span class="text-xs text-slate-400">Avval: <%= i.prev_group_name %>, <%= SS[i.prev_status] || i.prev_status %></span><% } %></td>
+          <% if (needGroup) { %><td><%= i.new_group_name || '—' %></td><% } %>
+          <td class="text-sm text-slate-500"><%= i.note %></td>
+          <td class="text-right"><% if (!o.applied_at) { %><form method="post" action="/admin/orders/<%= o.id %>/items/<%= i.id %>/delete"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="btn btn-sm btn-ghost text-rose-600"><%- icon('trash', 'w-4 h-4') %></button></form><% } %></td></tr>
+        <% }) %>
+      </tbody>
+    </table></div>
+  </section>
+  <% if (!o.applied_at) { %>
+  <aside class="space-y-6">
+    <form method="post" action="/admin/orders/<%= o.id %>/items" class="reveal card card-pad space-y-3">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <h2 class="font-bold text-slate-900 dark:text-white">Talaba qo'shish</h2>
+      <div><label class="label">Talaba(lar)</label><select name="student_id" multiple size="8" required class="input"><% students.forEach(function (s) { %><option value="<%= s.id %>"><%= s.name %> (<%= s.group_name || '—' %>)</option><% }) %></select><p class="help">Bir nechtasini tanlash: Ctrl/Cmd + bosish</p></div>
+      <% if (needGroup) { %><div><label class="label">Yangi guruh</label><select name="new_group_id" class="input"><option value="">—</option><% groups.forEach(function (g) { %><option value="<%= g.id %>"><%= g.name %> (<%= g.course_year %>-kurs)</option><% }) %></select></div><% } %>
+      <div><label class="label">Izoh</label><input name="note" maxlength="255" class="input" placeholder="Masalan: shaxsiy arizasiga ko'ra"></div>
+      <button type="submit" class="btn btn-secondary w-full"><%- icon('plus', 'w-4 h-4') %> Qo'shish</button>
+    </form>
+    <form method="post" action="/admin/orders/<%= o.id %>/apply" class="reveal card card-pad" data-confirm="Buyruq qo'llansinmi? Talabalarning holati va guruhi o'zgaradi. Bu amalni qaytarib bo'lmaydi.">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <p class="mb-3 text-sm text-slate-600 dark:text-slate-300">Qo'llanganda: <b><%= OK[o.kind] %></b> — talabalar holati<%= needGroup ? ' va guruhi' : '' %> avtomatik yangilanadi<%= ['expel', 'graduate', 'transfer_out'].indexOf(o.kind) > -1 ? ", tizimga kirishi yopiladi (ma'lumotlar arxivda saqlanadi)" : '' %>.</p>
+      <button type="submit" class="btn btn-primary w-full" <%= o.items.length ? '' : 'disabled' %>><%- icon('check', 'w-4 h-4') %> Buyruqni qo'llash</button>
+    </form>
+  </aside>
+  <% } %>
+</div>
+<% } %>
+<%- include('../partials/bottom') %>

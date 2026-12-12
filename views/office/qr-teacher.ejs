@@ -1,0 +1,25 @@
+<%- include('../partials/top') %>
+<%- include('../partials/page-header', { title: 'QR-davomat', subtitle: sess.discipline_name + ' · ' + sess.group_name + ' · ' + sess.pair + '-para', iconName: 'qr', crumbs: [{ label: 'Davomat', href: '/teacher/attendance' }, { label: 'Dars', href: '/teacher/attendance/' + sess.id }, { label: 'QR' }], actions: '' }) %>
+<div class="grid gap-6 lg:grid-cols-[1fr_22rem]" data-qr-live="/teacher/attendance/<%= sess.id %>/qr.json">
+  <section class="reveal card flex flex-col items-center p-6 text-center">
+    <% if (open) { %>
+      <div class="rounded-2xl bg-white p-3 ring-1 ring-slate-200" data-qr-box style="width:min(100%,26rem)"></div>
+      <p class="mt-4 text-sm text-slate-600 dark:text-slate-300">Talabalar telefon kamerasi bilan skanerlaydi. Kod har <b><%= windowSec %></b> soniyada yangilanadi — suratga olib boshqaga yuborib bo'lmaydi.</p>
+      <p class="mt-1 font-mono text-xs text-slate-400">Yangilanishgacha: <span data-qr-countdown>—</span> s</p>
+      <form method="post" class="mt-4"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="action" value="close"><button class="btn btn-secondary" type="submit">QR-davomatni yopish</button></form>
+    <% } else { %>
+      <span class="flex h-20 w-20 items-center justify-center rounded-3xl bg-brand-50 text-brand-600 dark:bg-brand-500/10"><%- icon('qr', 'w-10 h-10') %></span>
+      <h2 class="mt-4 text-lg font-bold text-slate-900 dark:text-white">QR-davomatni ochish</h2>
+      <p class="mt-1 max-w-md text-sm text-slate-500">Ochilganda guruhning barcha talabalari «kelmadi» deb belgilanadi; QR-kodni skanerlagan talaba avtomatik «keldi» bo'ladi.</p>
+      <form method="post" class="mt-5 flex items-center gap-2"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <select name="minutes" class="input !w-36" aria-label="Davomiyligi"><option value="5">5 daqiqa</option><option value="10" selected>10 daqiqa</option><option value="15">15 daqiqa</option><option value="20">20 daqiqa</option></select>
+        <button class="btn btn-primary" type="submit"><%- icon('qr', 'w-4 h-4') %> Ochish</button></form>
+    <% } %>
+  </section>
+  <aside class="reveal card card-pad">
+    <h2 class="mb-2 font-bold text-slate-900 dark:text-white">Skanerlaganlar: <span data-qr-count>0</span> / <span data-qr-total>—</span></h2>
+    <ol class="max-h-[28rem] space-y-1 overflow-y-auto text-sm" data-qr-list></ol>
+    <a href="/teacher/attendance/<%= sess.id %>" class="btn btn-secondary mt-4 w-full">Davomat jurnaliga qaytish</a>
+  </aside>
+</div>
+<%- include('../partials/bottom') %>

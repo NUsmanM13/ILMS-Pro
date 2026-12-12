@@ -1,0 +1,78 @@
+<%- include('../partials/top') %>
+<%- include('../partials/page-header', { title: subject.name, subtitle: subject.description, iconName: 'grad', crumbs: [{ label: 'Test markazi', href: '/quiz' }, { label: subject.name }], actions: '' }) %>
+<% var lv = { 3: 0, 4: 0, 5: 0 }; levels.forEach(function (l) { lv[l.level] = l.n; }); %>
+
+<div class="grid gap-6 lg:grid-cols-3">
+  <div class="space-y-6 lg:col-span-2">
+    <section class="reveal card card-pad">
+      <h2 class="mb-4 font-bold text-slate-900 dark:text-white">Imtihon turini tanlang</h2>
+      <% if (!qCount) { %><p class="text-sm text-slate-500">Bu fanda hali savollar yo'q.</p><% } %>
+      <div class="grid gap-4 sm:grid-cols-3">
+        <% if (qCount) Object.values(TYPES).forEach(function (t) { %>
+        <form method="post" action="/quiz/start" class="h-full">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="subject_id" value="<%= subject.id %>">
+          <input type="hidden" name="exam_type" value="<%= t.key %>">
+          <button type="submit" class="group flex h-full w-full flex-col items-start rounded-2xl bg-slate-50 p-5 text-left ring-1 ring-slate-100 transition hover:-translate-y-1 hover:bg-white hover:shadow-lift hover:ring-brand-200 dark:bg-slate-800/50 dark:ring-slate-700 dark:hover:bg-slate-800">
+            <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 to-sky-500 text-white shadow-md transition group-hover:scale-110"><%- icon(t.icon, 'w-5 h-5') %></span>
+            <span class="mt-4 font-bold text-slate-900 dark:text-white"><%= t.name %></span>
+            <span class="mt-1 flex-1 text-xs text-slate-500"><%= t.desc %></span>
+            <span class="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand-600">Boshlash <%- icon('arrowRight', 'w-4 h-4 transition group-hover:translate-x-1') %></span>
+          </button>
+        </form>
+        <% }) %>
+      </div>
+      <div class="mt-6 grid grid-cols-2 gap-3 text-center sm:grid-cols-4">
+        <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60"><p class="text-xl font-extrabold text-slate-900 dark:text-white"><%= planned %></p><p class="text-[11px] text-slate-500">savol / imtihon</p></div>
+        <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60"><p class="text-xl font-extrabold text-slate-900 dark:text-white"><%= subject.time_limit_min || '∞' %></p><p class="text-[11px] text-slate-500">daqiqa</p></div>
+        <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60"><p class="text-xl font-extrabold text-slate-900 dark:text-white"><%= qCount %></p><p class="text-[11px] text-slate-500">savollar banki</p></div>
+        <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60"><p class="text-sm font-bold text-slate-900 dark:text-white"><span class="text-sky-600">3</span>:<%= lv[3] %> · <span class="text-violet-600">4</span>:<%= lv[4] %> · <span class="text-amber-600">5</span>:<%= lv[5] %></p><p class="text-[11px] text-slate-500">darajalar</p></div>
+      </div>
+      <div class="mt-5 rounded-2xl bg-brand-50/60 p-4 text-sm text-slate-600 ring-1 ring-brand-100 dark:bg-brand-500/5 dark:text-slate-300 dark:ring-brand-500/20">
+        <p class="font-semibold text-brand-700 dark:text-brand-300">Qoidalar</p>
+        <ul class="mt-2 list-disc space-y-1 pl-5 text-xs">
+          <li>Har bir savolga bir marta javob beriladi; sahifani yangilash natijaga ta'sir qilmaydi.</li>
+          <li>Adaptive testda savol qiyinligi javobingizga qarab o'zgaradi (3 → 5 baho). <%= 60 %>% dan past natija — 2 baho.</li>
+          <li>Tugallanmagan imtihonni keyinroq davom ettirishingiz mumkin<%= subject.time_limit_min ? ', lekin vaqt to\'xtamaydi' : '' %>.</li>
+          <li>Klaviatura: <kbd>1–4</kbd> yoki <kbd>A–D</kbd> — variant tanlash, <kbd>Enter</kbd> — yuborish.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="reveal card overflow-hidden">
+      <h2 class="p-5 font-bold text-slate-900 dark:text-white">Mening urinishlarim</h2>
+      <% if (!history.length) { %><p class="px-5 pb-5 text-sm text-slate-500">Hali urinishlar yo'q.</p><% } else { %>
+      <div class="overflow-x-auto"><table class="table">
+        <thead><tr><th>Turi</th><th>To'g'ri</th><th>Natija</th><th>Baho</th><th>Sana</th><th></th></tr></thead>
+        <tbody>
+        <% history.forEach(function (h) { %>
+          <tr>
+            <td><span class="badge badge-slate"><%= TYPES[h.exam_type].name %></span></td>
+            <td><%= h.correct_answers %>/<%= h.total_questions %></td>
+            <td class="font-bold <%= h.score >= 60 ? 'text-emerald-600' : 'text-rose-600' %>"><%= Math.round(h.score) %>%</td>
+            <td class="font-bold"><%= h.final_grade || '—' %></td>
+            <td class="text-slate-500"><%= fmt.dateTime(h.finished_at) %></td>
+            <td class="text-right"><a class="btn btn-sm btn-ghost" href="/quiz/session/<%= h.id %>/result">Tahlil</a></td>
+          </tr>
+        <% }) %>
+        </tbody>
+      </table></div>
+      <% } %>
+    </section>
+  </div>
+
+  <aside class="reveal card card-pad h-fit">
+    <h2 class="mb-4 flex items-center gap-2 font-bold text-slate-900 dark:text-white"><%- icon('trophy', 'w-5 h-5 text-amber-500') %> Fan reytingi</h2>
+    <% if (!leaders.length) { %><p class="text-sm text-slate-500">Birinchi bo'ling! 🏆</p><% } %>
+    <ol class="space-y-2">
+      <% leaders.forEach(function (l, i) { var medal = ['bg-amber-400 text-white', 'bg-slate-300 text-white', 'bg-orange-400 text-white'][i] || 'bg-slate-100 text-slate-500 dark:bg-slate-800'; %>
+      <li class="flex items-center gap-3 rounded-xl p-2 <%= l.id === user.id ? 'bg-brand-50 ring-1 ring-brand-100 dark:bg-brand-500/10 dark:ring-brand-500/20' : '' %>">
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg text-sm font-bold <%= medal %>"><%= i + 1 %></span>
+        <span class="min-w-0 flex-1 truncate text-sm font-semibold text-slate-800 dark:text-slate-100"><%= l.full_name || l.username %></span>
+        <span class="text-sm font-bold text-brand-600"><%= Math.round(l.best) %>%</span>
+      </li>
+      <% }) %>
+    </ol>
+  </aside>
+</div>
+<%- include('../partials/bottom') %>

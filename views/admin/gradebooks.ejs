@@ -1,0 +1,33 @@
+<%- include('../partials/top') %>
+<%- include('../partials/page-header', { title: 'Qaydnomalar', subtitle: "Fan va guruhlar bo'yicha reyting qaydnomalari: to'ldirilganlik, yopish va chop etish", iconName: 'list', crumbs: [{ label: 'Boshqaruv', href: '/admin' }, { label: 'Qaydnomalar' }], actions: '' }) %>
+<form method="get" class="mb-6 flex flex-col gap-3 sm:flex-row">
+  <select name="semester" class="input sm:w-80" data-autosubmit><% semesters.forEach(function (s) { %><option value="<%= s.id %>" <%= sem && s.id === sem.id ? 'selected' : '' %>><%= s.name %><%= s.is_current ? ' (joriy)' : '' %></option><% }) %></select>
+  <select name="group" class="input sm:w-56" data-autosubmit><option value="">Barcha guruhlar</option><% groups.forEach(function (g) { %><option value="<%= g.id %>" <%= g.id === groupId ? 'selected' : '' %>><%= g.name %></option><% }) %></select>
+</form>
+<div class="card overflow-hidden">
+  <div class="overflow-x-auto"><table class="table">
+    <thead><tr><th>Guruh</th><th>Fan</th><th>O'qituvchi(lar)</th><th>JN kiritilgan</th><th>YN kiritilgan</th><th>Holat</th><th></th></tr></thead>
+    <tbody>
+      <% if (!items.length) { %><tr><td colspan="7" class="py-10 text-center text-slate-500">Yuklamalar topilmadi.</td></tr><% } %>
+      <% items.forEach(function (i) { %>
+      <tr>
+        <td class="font-semibold"><%= i.group_name %></td>
+        <td class="max-w-xs"><%= i.discipline_name %></td>
+        <td class="max-w-[14rem] truncate text-slate-500"><%= i.teachers %></td>
+        <td><%= i.with_jn %>/<%= i.students %></td>
+        <td><span class="<%= i.with_yn === i.students && i.students ? 'font-bold text-emerald-600' : '' %>"><%= i.with_yn %>/<%= i.students %></span></td>
+        <td><% if (i.locked_at) { %><span class="badge badge-red"><%- icon('lock', 'w-3 h-3') %> Yopilgan</span><% } else { %><span class="badge badge-green">Ochiq</span><% } %></td>
+        <td class="whitespace-nowrap text-right">
+          <a href="/admin/gradebook/<%= sem.id %>/<%= i.discipline_id %>/<%= i.group_id %>" class="btn btn-sm btn-ghost">Ochish</a>
+          <a href="/admin/gradebook/<%= sem.id %>/<%= i.discipline_id %>/<%= i.group_id %>?print=1" target="_blank" class="btn btn-sm btn-ghost" title="Chop etish"><%- icon('printer', 'w-4 h-4') %></a>
+          <form method="post" action="/admin/gradebooks/<%= sem.id %>/<%= i.discipline_id %>/<%= i.group_id %>/lock" class="inline">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="action" value="<%= i.locked_at ? 'unlock' : 'lock' %>">
+            <button type="submit" class="btn btn-sm btn-ghost" title="<%= i.locked_at ? 'Ochish' : 'Yopish' %>"><%- icon(i.locked_at ? 'unlock' : 'lock', 'w-4 h-4') %></button>
+          </form>
+        </td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table></div>
+</div>
+<%- include('../partials/bottom') %>

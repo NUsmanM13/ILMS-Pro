@@ -1,0 +1,43 @@
+<%- include('../partials/top') %>
+<%- include('../partials/page-header', { title: studentView ? 'Imtihonlar jadvali' : 'Imtihonlar', subtitle: studentView ? "Oraliq, yakuniy nazorat va qayta topshirish sanalari, xonalar va komissiya" : "Siz o'qitadigan guruhlar imtihonlari va siz rais bo'lgan komissiyalar", iconName: 'clock', crumbs: [{ label: studentView ? 'Bosh sahifa' : 'Bosh sahifa', href: panelHome }, { label: 'Imtihonlar' }], actions: '' }) %>
+<% var todayStr = new Date().toISOString().slice(0, 10); %>
+<% if (studentView && debts.length) { %>
+<div class="mb-6 rounded-2xl bg-rose-50 p-4 text-sm text-rose-800 ring-1 ring-rose-200 dark:bg-rose-500/10 dark:text-rose-200">
+  <p class="flex items-center gap-2 font-bold"><%- icon('alert', 'w-5 h-5') %> Akademik qarzlaringiz: <%= debts.length %> ta</p>
+  <ul class="mt-2 list-disc pl-6"><% debts.forEach(function (d) { %><li><%= d.discipline_name %> (<%= d.semester_name %>) — <%= d.reason %><%= d.pending ? ', qayta topshirish: ' + d.pending.exam_date : '' %></li><% }) %></ul>
+</div>
+<% } %>
+<div class="card overflow-hidden">
+  <div class="overflow-x-auto"><table class="table min-w-[44rem]">
+    <thead><tr><th>Sana va vaqt</th><th>Fan</th><% if (!studentView) { %><th>Guruh</th><% } %><th>Nazorat</th><th>Shakli</th><th>Xona</th><th>Komissiya</th></tr></thead>
+    <tbody>
+      <% if (!items.length) { %><tr><td colspan="7" class="py-10 text-center text-slate-500">Imtihonlar hali belgilanmagan.</td></tr><% } %>
+      <% items.forEach(function (e) { var past = e.exam_date < todayStr; %>
+      <tr class="<%= past ? 'opacity-50' : '' %>">
+        <td class="whitespace-nowrap"><b><%= fmt.shortDate(e.exam_date + ' 12:00:00') %></b> <span class="text-slate-500"><%= e.start_time %></span><br><span class="text-xs text-slate-400"><%= e.duration_min %> daqiqa</span></td>
+        <td class="font-medium"><%= e.discipline_name %></td>
+        <% if (!studentView) { %><td><%= e.group_name %></td><% } %>
+        <td><span class="badge <%= e.kind === 'yn' ? 'badge-brand' : e.kind === 'on' ? 'badge-sky' : 'badge-amber' %>"><%= EK[e.kind] %></span></td>
+        <td class="text-sm"><%= EF[e.form] %></td>
+        <td><%= e.room || '—' %></td>
+        <td class="max-w-[14rem] text-xs text-slate-500"><%= e.chair_name ? 'Rais: ' + e.chair_name : '' %><% if (e.members) { %><br><%= e.members.split('\n').join(', ') %><% } %></td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table></div>
+</div>
+
+<% if (retakes && retakes.length) { %>
+<section class="reveal card mt-6 overflow-hidden">
+  <h2 class="p-5 font-bold text-slate-900 dark:text-white">Qayta topshirishlar</h2>
+  <div class="overflow-x-auto"><table class="table">
+    <thead><tr><th>Sana</th><th>Fan</th><% if (!studentView) { %><th>Talaba</th><% } %><th>Urinish</th><th>Holat</th><th>Natija</th></tr></thead>
+    <tbody><% retakes.forEach(function (r) { %>
+      <tr><td><%= r.exam_date || '—' %></td><td><%= r.discipline_name %><br><span class="text-xs text-slate-400"><%= r.semester_name %></span></td><% if (!studentView) { %><td><%= r.student_name %></td><% } %><td><%= r.attempt %></td>
+        <td><span class="badge <%= r.status === 'passed' ? 'badge-green' : r.status === 'scheduled' ? 'badge-amber' : 'badge-red' %>"><%= (locals.RS || { scheduled: 'Belgilangan', passed: "O'tdi", failed: "O'tmadi", absent: 'Kelmadi' })[r.status] %></span></td><td class="font-bold"><%= r.total ?? '—' %></td></tr>
+    <% }) %></tbody>
+  </table></div>
+  <% if (!studentView) { %><div class="p-4 text-right"><a href="/teacher/retakes" class="btn btn-sm btn-primary">Natijalarni kiritish</a></div><% } %>
+</section>
+<% } %>
+<%- include('../partials/bottom') %>

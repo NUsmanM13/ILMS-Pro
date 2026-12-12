@@ -1,0 +1,28 @@
+<%- include('../partials/top') %>
+<%- include('../partials/page-header', { title: 'Turar joy', subtitle: "Talabalar turar joyidagi xonangiz va qo'shnilaringiz", iconName: 'building', crumbs: [{ label: 'Bosh sahifa', href: '/dashboard' }, { label: 'Turar joy' }], actions: '' }) %>
+<% if (!cur) { %>
+  <%- include('../partials/empty', { emptyIcon: 'building', emptyTitle: "Turar joyga joylashtirilmagansiz", emptyText: "Turar joy uchun ariza dekanat yoki talabalar turar joyi bo'limiga topshiriladi.", emptyAction: '' }) %>
+<% } else { %>
+<div class="grid gap-6 lg:grid-cols-2">
+  <section class="reveal card card-pad">
+    <p class="text-sm text-slate-500"><%= cur.building %></p>
+    <p class="mt-1 text-3xl font-extrabold text-slate-900 dark:text-white"><%= cur.number %>-xona</p>
+    <dl class="mt-4 space-y-2 text-sm">
+      <div class="flex justify-between"><dt class="text-slate-500">Qavat</dt><dd><%= cur.floor %></dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">Manzil</dt><dd class="text-right"><%= cur.address || '—' %></dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">Joylashgan sana</dt><dd><%= cur.check_in %></dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">Mudir</dt><dd class="text-right"><%= cur.manager || '—' %></dd></div>
+      <% if (cur.monthly_fee) { %><div class="flex justify-between"><dt class="text-slate-500">Oylik to'lov</dt><dd><%= money(cur.monthly_fee) %> so'm</dd></div><% } %>
+    </dl>
+  </section>
+  <section class="reveal card card-pad">
+    <h2 class="mb-3 font-bold text-slate-900 dark:text-white">Xonadoshlar (<%= mates.length %>/<%= cur.capacity - 1 %>)</h2>
+    <% if (!mates.length) { %><p class="text-sm text-slate-500">Hozircha yolg'iz yashaysiz.</p><% } %>
+    <ul class="space-y-2"><% mates.forEach(function (m) { %><li class="flex items-center gap-3"><span class="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-100 text-xs font-bold text-brand-700"><%= fmt.initials(m.name) %></span><span><%= m.name %> <span class="text-xs text-slate-400"><%= m.group_name %></span></span></li><% }) %></ul>
+  </section>
+</div>
+<% } %>
+<% if (history.length) { %>
+<section class="reveal card card-pad mt-6"><h2 class="mb-3 font-bold">Avvalgi joylashuvlar</h2><ul class="text-sm"><% history.forEach(function (h) { %><li><%= h.building %>, <%= h.number %>-xona: <%= h.check_in %> — <%= h.check_out %></li><% }) %></ul></section>
+<% } %>
+<%- include('../partials/bottom') %>

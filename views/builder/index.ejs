@@ -1,0 +1,38 @@
+<%- include('../partials/top') %>
+<%- include('../partials/page-header', { title: 'Kontent konstruktori', subtitle: "Fan → Dars → Reja → O'quv element: bloklardan tuziladigan interaktiv kontent va har bir elementga test savollari (6 tur). Elementlar, rejalar va darslarni sudrab joylashtirish mumkin.", iconName: 'blocks', crumbs: [{ label: panel === 'admin' ? 'Boshqaruv' : 'Bosh sahifa', href: '/' + panel }, { label: 'Konstruktor' }], actions: '' }) %>
+<div class="grid gap-6 lg:grid-cols-[1fr_22rem]">
+  <section class="space-y-4">
+    <% if (!courses.length) { %>
+      <%- include('../partials/empty', { emptyIcon: 'blocks', emptyTitle: "Hali fanlar yo'q", emptyText: "O'ng tomondagi forma orqali birinchi fanni yarating.", emptyAction: '' }) %>
+    <% } %>
+    <% courses.forEach(function (c) { var M = MODES[c.mode]; %>
+    <a href="<%= base %>/<%= c.id %>" class="reveal card card-hover flex flex-wrap items-center gap-4 p-5" data-builder-course="<%= c.id %>">
+      <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br <%= M.gradient %> text-white shadow-md"><%- icon(M.icon, 'w-6 h-6') %></span>
+      <span class="min-w-0 flex-1">
+        <span class="flex flex-wrap items-center gap-2"><span class="font-bold text-slate-900 dark:text-white"><%= c.title %></span><span class="badge <%= M.softCls %>"><%= M.name %></span><% if (!c.is_published) { %><span class="badge badge-amber">Qoralama</span><% } %></span>
+        <span class="mt-1 block text-xs text-slate-500"><%= c.discipline_name || 'Fanga biriktirilmagan' %> · <%= c.n_modules %> dars · <%= c.n_plans %> reja · <%= c.n_elements %> element · <%= c.n_questions %> savol</span>
+      </span>
+      <span class="btn btn-secondary"><%- icon('edit', 'w-4 h-4') %> Tahrirlash</span>
+    </a>
+    <% }) %>
+  </section>
+  <aside>
+    <form method="post" action="<%= base %>/new" class="reveal card card-pad sticky top-24 space-y-4">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <h2 class="font-bold text-slate-900 dark:text-white">Yangi fan (kurs)</h2>
+      <div><label class="label" for="b_title">Nomi *</label><input id="b_title" name="title" class="input" required maxlength="200" placeholder="Masalan: Ta’lim nazariyasi"></div>
+      <div>
+        <span class="label">O'qitish rejimi *</span>
+        <div class="space-y-2">
+          <% Object.keys(MODES).forEach(function (k, i) { var M = MODES[k]; %>
+          <label class="option !p-3"><input type="radio" name="mode" value="<%= k %>" class="sr-only" <%= i === 0 ? 'checked' : '' %>><span class="opt-key"><%- icon(M.icon, 'w-4 h-4') %></span><span class="text-sm"><b><%= M.name %></b><span class="block text-xs text-slate-500"><%= k === 'elementar' ? 'Fuzzy baholash, erkin tartib' : k === 'adaptive' ? '3 daraja: oddiy → o‘rtacha → murakkab' : 'Majburiy (1) elementlar, neyron tarmoq' %></span></span></label>
+          <% }) %>
+        </div>
+      </div>
+      <div><label class="label" for="b_disc">Fan (o'quv reja)</label><select id="b_disc" name="discipline_id" class="input"><option value="">—</option><% disciplines.forEach(function (d) { %><option value="<%= d.id %>"><%= d.name %></option><% }) %></select></div>
+      <div><label class="label" for="b_desc">Tavsif</label><textarea id="b_desc" name="description" rows="3" class="input" maxlength="2000"></textarea></div>
+      <button class="btn btn-primary w-full" type="submit"><%- icon('plus', 'w-4 h-4') %> Yaratish va konstruktorni ochish</button>
+    </form>
+  </aside>
+</div>
+<%- include('../partials/bottom') %>

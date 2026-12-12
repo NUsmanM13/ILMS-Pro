@@ -1,0 +1,43 @@
+<%- include('../partials/top') %>
+<%- include('../partials/page-header', { title: 'Davomat hisoboti', subtitle: 'Talabalar kesimida qatnashish, sababsiz qoldirilgan soatlar va xavf ostidagilar', iconName: 'checkCircle', crumbs: [{ label: 'Boshqaruv', href: '/admin' }, { label: 'Davomat' }], actions: '<a href="/admin/attendance' + qs(query, { format: 'xlsx' }) + '" class="btn btn-secondary">' + icon('download', 'w-4 h-4') + ' Excel</a>' }) %>
+
+<form method="get" class="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+  <select name="group" class="input"><option value="">Barcha guruhlar</option><% groups.forEach(function (g) { %><option value="<%= g.id %>" <%= g.id === groupId ? 'selected' : '' %>><%= g.name %></option><% }) %></select>
+  <select name="discipline" class="input"><option value="">Barcha fanlar</option><% disciplines.forEach(function (d) { %><option value="<%= d.id %>" <%= d.id === discId ? 'selected' : '' %>><%= d.name %></option><% }) %></select>
+  <input type="date" name="from" value="<%= from %>" class="input">
+  <input type="date" name="to" value="<%= to %>" class="input">
+  <button type="submit" class="btn btn-primary"><%- icon('filter', 'w-4 h-4') %> Ko'rsatish</button>
+</form>
+
+<div class="card overflow-hidden">
+  <div class="overflow-x-auto"><table class="table">
+    <thead><tr><th>Talaba</th><th>Guruh</th><th>Darslar</th><th>Keldi</th><th>Kech</th><th>NB</th><th>Sababli</th><th>NB soat</th><th>Qatnashish</th></tr></thead>
+    <tbody>
+      <% if (!list.length) { %><tr><td colspan="9" class="py-10 text-center text-slate-500">Tanlangan davr uchun ma'lumot yo'q.</td></tr><% } %>
+      <% list.forEach(function (s) { %>
+      <tr class="<%= s.risky.length ? 'bg-rose-50/50 dark:bg-rose-500/5' : '' %>">
+        <td><a href="/students/<%= s.student_id %>" class="font-semibold text-slate-800 hover:text-brand-600 dark:text-slate-100"><%= s.full_name || s.username %></a>
+          <% if (s.risky.length) { %><p class="text-xs text-rose-600">Chegara (<%= limit %>%) oshgan: <%= s.risky.join(', ') %></p><% } %></td>
+        <td><%= s.group_name %></td><td><%= s.total %></td><td class="text-emerald-600"><%= s.present %></td><td class="text-amber-600"><%= s.late %></td>
+        <td class="font-bold text-rose-600"><%= s.absent %></td><td class="text-sky-600"><%= s.excused %></td><td><%= s.hours %></td>
+        <td><div class="flex items-center gap-2"><div class="progress w-20"><span style="width:0" data-width="<%= s.percent %>"></span></div><b><%= s.percent %>%</b></div></td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table></div>
+</div>
+
+<section class="reveal card mt-6 overflow-hidden">
+  <h2 class="p-5 font-bold text-slate-900 dark:text-white">So'nggi darslar</h2>
+  <div class="overflow-x-auto"><table class="table">
+    <thead><tr><th>Sana</th><th>Para</th><th>Guruh</th><th>Fan</th><th>O'qituvchi</th><th>NB</th><th></th></tr></thead>
+    <tbody>
+      <% sessions.forEach(function (s) { %>
+      <tr><td class="whitespace-nowrap"><%= fmt.shortDate(s.date + ' 12:00:00') %></td><td><%= s.pair %></td><td><%= s.group_name %></td><td class="max-w-xs truncate"><%= s.discipline_name %></td><td class="max-w-[10rem] truncate"><%= s.teacher_name %></td>
+        <td><b class="<%= s.absent ? 'text-rose-600' : 'text-emerald-600' %>"><%= s.absent %></b>/<%= s.marked %></td>
+        <td class="text-right"><a href="/admin/attendance/<%= s.id %>" class="btn btn-sm btn-ghost">Ochish</a></td></tr>
+      <% }) %>
+    </tbody>
+  </table></div>
+</section>
+<%- include('../partials/bottom') %>

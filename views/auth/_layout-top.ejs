@@ -1,0 +1,21 @@
+<div class="flex min-h-screen flex-col bg-slate-50 dark:bg-slate-950">
+<%- include('../partials/public-header') %>
+<main id="main" class="relative flex flex-1 items-start justify-center px-4 py-10 sm:px-6 lg:items-center lg:py-14">
+  <div class="pointer-events-none absolute inset-0 bg-grid opacity-60 [mask-image:radial-gradient(ellipse_at_top,black_10%,transparent_65%)]"></div>
+  <div class="relative grid w-full max-w-5xl overflow-hidden rounded-3xl bg-white shadow-lift ring-1 ring-slate-200 lg:grid-cols-[1fr_1.05fr] dark:bg-slate-900 dark:ring-slate-800">
+    <aside class="relative hidden overflow-hidden bg-brand-800 p-10 text-white lg:block">
+      <div class="absolute inset-0 bg-dots opacity-20"></div>
+      <div class="absolute -right-24 -bottom-24 h-80 w-80 rounded-full bg-sky-400/25 blur-3xl"></div>
+      <div class="relative flex h-full flex-col">
+        <p class="text-xs font-bold tracking-[0.25em] text-brand-200 uppercase"><%= universityName %></p>
+        <h2 class="mt-4 text-3xl leading-tight font-extrabold tracking-tight">Universitetning yagona intellektual o'qitish tizimi</h2>
+        <p class="mt-4 text-sm text-brand-100">Dars jadvali, davomat, qaydnomalar, onlayn kurslar, testlar va elektron xizmatlar — talaba, o'qituvchi va ma'muriyat uchun bitta platformada.</p>
+        <ul class="mt-8 space-y-3 text-sm">
+          <% [['calendar', 'Dars jadvali va davomat'], ['list', 'Elektron reyting qaydnomalari'], ['layers', "Uch rejimli onlayn ta'lim"], ['shield', "Ma'lumotlar himoyalangan"]].forEach(function (f) { %>
+          <li class="flex items-center gap-3"><span class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/20"><%- icon(f[0], 'w-4 h-4') %></span><%= f[1] %></li>
+          <% }) %>
+        </ul>
+        <p class="mt-auto pt-10 text-xs text-brand-200">Ishonch telefoni: <b translate="no">1000</b></p>
+      </div>
+    </aside>
+    <div class="w-full p-6 sm:p-10">

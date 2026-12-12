@@ -1,0 +1,56 @@
+<%#
+  Haftalik dars jadvali to'ri. Parametrlar:
+  sgGrid, sgPairs, U, sgEditable (admin), sgGroupId, sgShowGroup, sgShowTeacher, sgToday (1-6 | 0), sgParity ('odd'|'even'|null), sgDates {wd: 'YYYY-MM-DD'}
+%>
+<div class="card overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full min-w-[960px] table-fixed border-collapse text-sm">
+      <thead>
+        <tr class="bg-slate-50 dark:bg-slate-800/60">
+          <th class="w-28 border-b border-slate-200 px-3 py-3 text-left text-xs font-bold text-slate-500 uppercase dark:border-slate-700">Para</th>
+          <% [1, 2, 3, 4, 5, 6].forEach(function (d) { var isToday = locals.sgToday === d; %>
+          <th class="border-b border-l border-slate-200 px-3 py-3 text-left dark:border-slate-700 <%= isToday ? 'bg-brand-600 text-white' : '' %>">
+            <span class="block text-sm font-bold <%= isToday ? 'text-white' : 'text-slate-800 dark:text-slate-100' %>"><%= U.WEEKDAYS[d] %></span>
+            <% if (locals.sgDates && sgDates[d]) { %><span class="block text-[11px] font-medium <%= isToday ? 'text-white/80' : 'text-slate-400' %>"><%= fmt.shortDate(sgDates[d] + ' 12:00:00') %><%= isToday ? ' · bugun' : '' %></span><% } %>
+          </th>
+          <% }) %>
+        </tr>
+      </thead>
+      <tbody>
+        <% sgPairs.forEach(function (p) { %>
+        <tr>
+          <td class="border-b border-slate-100 bg-slate-50/50 px-3 py-2 align-top dark:border-slate-800 dark:bg-slate-800/30">
+            <span class="block text-sm font-bold text-slate-800 dark:text-slate-100"><%= p.pair %>-para</span>
+            <span class="block text-[11px] text-slate-500"><%= p.start %>–<%= p.end %></span>
+          </td>
+          <% [1, 2, 3, 4, 5, 6].forEach(function (d) { var cell = (sgGrid[d] && sgGrid[d][p.pair]) || []; var isToday = locals.sgToday === d; %>
+          <td class="border-b border-l border-slate-100 p-1.5 align-top dark:border-slate-800 <%= isToday ? 'bg-brand-50/50 dark:bg-brand-500/5' : '' %>">
+            <div class="space-y-1.5">
+            <% cell.forEach(function (it) { var inactive = locals.sgParity && it.week_type !== 'all' && it.week_type !== sgParity; %>
+              <div class="group relative rounded-lg p-2 ring-1 <%= U.LESSON_COLORS[it.lesson_type] %> <%= inactive ? 'opacity-40' : '' %>">
+                <p class="line-clamp-2 text-[12.5px] leading-snug font-bold"><%= it.discipline_name %></p>
+                <p class="mt-0.5 text-[11px] opacity-80"><%= U.LESSON_TYPES[it.lesson_type] %><%= it.room ? ' · ' + it.room : '' %></p>
+                <% if (locals.sgShowGroup) { %><p class="text-[11px] font-semibold opacity-90"><%= it.group_name %></p><% } %>
+                <% if (locals.sgShowTeacher !== false) { %><p class="truncate text-[11px] opacity-80"><%= it.teacher_name %></p><% } %>
+                <% if (it.week_type !== 'all') { %><span class="mt-1 inline-block rounded bg-white/70 px-1.5 text-[10px] font-semibold dark:bg-slate-900/50"><%= U.WEEK_TYPES[it.week_type] %></span><% } %>
+                <% if (locals.sgEditable) { %>
+                  <a href="?group=<%= sgGroupId %>&edit=<%= it.id %>#editor" class="absolute top-1 right-1 hidden rounded-md bg-white/90 p-1 text-slate-600 shadow-sm group-hover:block hover:text-brand-600" title="Tahrirlash"><%- icon('edit', 'w-3.5 h-3.5') %></a>
+                <% } %>
+              </div>
+            <% }) %>
+            <% if (locals.sgEditable) { %>
+              <a href="?group=<%= sgGroupId %>&add=<%= d %>-<%= p.pair %>#editor" class="flex h-8 items-center justify-center rounded-lg border border-dashed border-slate-200 text-slate-300 transition hover:border-brand-400 hover:bg-brand-50 hover:text-brand-600 dark:border-slate-700" title="Dars qo'shish"><%- icon('plus', 'w-4 h-4') %></a>
+            <% } %>
+            </div>
+          </td>
+          <% }) %>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="mt-3 flex flex-wrap gap-2 text-xs">
+  <% Object.keys(U.LESSON_TYPES).forEach(function (k) { %><span class="rounded-md px-2 py-1 ring-1 <%= U.LESSON_COLORS[k] %>"><%= U.LESSON_TYPES[k] %></span><% }) %>
+  <% if (locals.sgParity) { %><span class="rounded-md bg-slate-100 px-2 py-1 text-slate-500 dark:bg-slate-800">Xira — bu hafta o'tilmaydigan (toq/juft) darslar</span><% } %>
+</div>

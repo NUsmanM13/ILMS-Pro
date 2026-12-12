@@ -1,0 +1,23 @@
+<%- include('../partials/top') %>
+<% var SB = { pending: ['Tekshirilmoqda', 'badge-amber'], verified: ['Tasdiqlangan', 'badge-green'], rejected: ['Rad etilgan', 'badge-red'] }; %>
+<%- include('../partials/page-header', { title: 'Ijtimoiy faolligim', subtitle: "Ma'naviy-ma'rifiy, sport, ilmiy, volontyorlik va madaniy tadbirlardagi ishtirokingiz. Tyutor tasdiqlagach ball qo'shiladi.", iconName: 'heart', crumbs: [{ label: 'Bosh sahifa', href: '/dashboard' }, { label: 'Ijtimoiy faollik' }], actions: '' }) %>
+<div class="mb-6 grid gap-4 sm:grid-cols-3">
+  <div class="reveal card card-pad"><p class="text-xs text-slate-500">Tasdiqlangan ball</p><p class="font-mono text-3xl font-extrabold text-rose-600" data-social-points><%= pts %></p></div>
+  <div class="reveal card card-pad"><p class="text-xs text-slate-500">Universitet reytingidagi o'rni</p><p class="font-mono text-3xl font-extrabold text-slate-900 dark:text-white"><%= rank %></p></div>
+  <div class="reveal card card-pad"><p class="text-xs text-slate-500">Tadbirlar</p><p class="font-mono text-3xl font-extrabold text-slate-900 dark:text-white"><%= rows.length %></p></div>
+</div>
+<div class="grid gap-6 lg:grid-cols-[1fr_22rem]">
+  <section class="reveal card overflow-hidden"><ul class="divide-y divide-slate-100 dark:divide-slate-800">
+    <% rows.forEach(function (r) { %><li class="flex flex-wrap items-center gap-3 px-5 py-3 text-sm"><span class="min-w-0 flex-1"><b><%= r.title %></b><br><span class="text-xs text-slate-500"><%= CATS[r.category] %> · <%= fmt.date(r.date + ' 12:00:00') %></span></span><span class="badge <%= SB[r.status][1] %>"><%= SB[r.status][0] %></span><span class="w-10 text-right font-mono font-bold"><%= r.status === 'verified' ? '+' + r.points : '' %></span></li><% }) %>
+    <% if (!rows.length) { %><li class="px-5 py-8 text-center text-sm text-slate-500">Hali faollik qo'shilmagan</li><% } %>
+  </ul></section>
+  <form method="post" class="reveal card card-pad space-y-3 self-start">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <h2 class="font-bold text-slate-900 dark:text-white">Faollik qo'shish</h2>
+    <div><label class="label" for="c">Yo'nalish</label><select id="c" name="category" class="input"><% Object.keys(CATS).forEach(function (k) { %><option value="<%= k %>"><%= CATS[k] %></option><% }) %></select></div>
+    <div><label class="label" for="t">Tadbir / faoliyat</label><input id="t" name="title" class="input" required minlength="5" maxlength="300"></div>
+    <div><label class="label" for="d">Sana</label><input id="d" type="date" name="date" class="input" required></div>
+    <button class="btn btn-primary w-full" type="submit">Yuborish</button>
+  </form>
+</div>
+<%- include('../partials/bottom') %>

@@ -1,0 +1,197 @@
+<%- include('../partials/top') %>
+<% var LEVELS = { beginner: "Boshlang'ich", intermediate: "O'rta", advanced: 'Yuqori' }; %>
+<nav class="mb-4 flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-500">
+  <a href="/learn" class="hover:text-brand-600">O'quv kurslari</a><%- icon('chevronRight', 'w-3.5 h-3.5 text-slate-300') %>
+  <a href="/learn/<%= mode.key %>" class="hover:text-brand-600"><%= mode.name %></a><%- icon('chevronRight', 'w-3.5 h-3.5 text-slate-300') %>
+  <span class="text-slate-700 dark:text-slate-300"><%= course.title %></span>
+</nav>
+
+<section class="relative mb-8 overflow-hidden rounded-3xl text-white shadow-lift animate-fade-up">
+  <%- include('_cover', { course: course, modeMeta: mode, coverCls: 'absolute inset-0 h-full' }) %>
+  <div class="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-950/60 to-slate-950/20"></div>
+  <div class="relative grid gap-8 p-6 sm:p-10 lg:grid-cols-[1fr_auto] lg:items-center">
+    <div>
+      <div class="flex flex-wrap gap-2">
+        <span class="badge bg-white/15 text-white ring-1 ring-white/25 backdrop-blur"><%- icon(mode.icon, 'w-3.5 h-3.5') %> <%= mode.name %></span>
+        <span class="badge bg-white/15 text-white ring-1 ring-white/25 backdrop-blur"><%= LEVELS[course.level] %></span>
+        <% if (!course.is_published) { %><span class="badge bg-amber-400 text-amber-950">Qoralama</span><% } %>
+      </div>
+      <h1 class="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl"><%= course.title %></h1>
+      <p class="mt-3 max-w-2xl text-sm text-slate-200"><%= course.description %></p>
+      <div class="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-300">
+        <span class="flex items-center gap-1.5"><%- icon('layers', 'w-4 h-4') %> <%= tree.modules.length %> dars</span>
+        <span class="flex items-center gap-1.5"><%- icon('list', 'w-4 h-4') %> <%= tree.modules.reduce(function (s, m) { return s + m.plans.length; }, 0) %> reja</span>
+        <span class="flex items-center gap-1.5"><%- icon('file', 'w-4 h-4') %> <%= tree.total %> o'quv element</span>
+        <% if (mode.key === 'neural') { %><span class="flex items-center gap-1.5"><%- icon('star', 'w-4 h-4') %> <%= tree.essentialTotal %> majburiy (1)</span><% } %>
+        <span class="flex items-center gap-1.5"><%- icon('clock', 'w-4 h-4') %> ~<%= tree.flat.reduce(function (s, e) { return s + e.duration_min; }, 0) %> daqiqa</span>
+      </div>
+      <div class="mt-7 flex flex-wrap gap-3">
+        <% if (nextEl) { %>
+        <a href="/learn/<%= mode.key %>/element/<%= nextEl.id %>" class="btn btn-lg bg-white text-slate-900 hover:bg-brand-50"><%- icon('play', 'w-5 h-5') %> <%= tree.done ? 'Davom ettirish' : 'Kursni boshlash' %></a>
+        <% } %>
+        <% if (user.isStaff) { %><a href="/<%= user.isAdmin ? 'admin' : 'teacher' %>/builder/<%= course.id %>" class="btn btn-lg bg-white/10 text-white ring-1 ring-white/25 hover:bg-white/20"><%- icon('wrench', 'w-5 h-5') %> Konstruktor</a><% } %>
+      </div>
+    </div>
+    <div class="rounded-full bg-white/10 p-3 ring-1 ring-white/20 backdrop-blur">
+      <%- include('../partials/ring', { value: tree.percent, size: 140, stroke: 12, label: 'Progress', gradId: 'cRing', from: '#ffffff', to: '#c4b5fd', sub: '', textCls: 'text-white' }) %>
+    </div>
+  </div>
+</section>
+
+<% if (mode.key === 'elementar' && tree.fuzzy && !user.isStaff) { var F = tree.fuzzy; var LBL = { low: 'badge-red', mid: 'badge-amber', high: 'badge-green' }; %>
+<section class="reveal card card-pad mb-6" id="fuzzy" data-fuzzy>
+  <div class="mb-4 flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <h2 class="flex items-center gap-2 font-bold text-slate-900 dark:text-white"><%- icon('sigma', 'w-5 h-5 text-sky-600') %> Qat'iymas (fuzzy) baholash</h2>
+      <p class="text-xs text-slate-500">Element bahosi μ ∈ [0; 1] (har bir savol 0.2) → reja → dars → fan: Mamdani xulosasi, og'irlik markazi usuli</p>
+    </div>
+    <div class="flex gap-2 text-center text-xs">
+      <div class="rounded-xl bg-slate-50 px-4 py-2 dark:bg-slate-800/60"><p class="font-mono text-xl font-extrabold text-slate-900 dark:text-white"><%= F.result.score.toFixed(2) %></p><p class="text-slate-500">Fan bahosi</p></div>
+      <div class="rounded-xl bg-slate-50 px-4 py-2 dark:bg-slate-800/60"><p class="text-xl font-extrabold"><span class="badge <%= LBL[F.result.key] %>"><%= F.result.label %></span></p><p class="mt-1 text-slate-500">Lingvistik</p></div>
+      <div class="rounded-xl bg-slate-50 px-4 py-2 dark:bg-slate-800/60"><p class="font-mono text-xl font-extrabold text-brand-600"><%= F.grade %></p><p class="text-slate-500">5 ballik</p></div>
+    </div>
+  </div>
+  <div class="overflow-x-auto"><table class="table text-sm">
+    <thead><tr><th>Dars / reja</th><th class="text-right">A (o'rtacha)</th><th class="text-right">W (eng zaif)</th><th class="text-right">Fuzzy baho</th><th>Daraja</th></tr></thead>
+    <tbody class="mono-nums">
+      <% F.modules.forEach(function (m, mi) { if (!m.attempted) return; %>
+      <tr class="bg-slate-50/70 font-semibold dark:bg-slate-800/40"><td class="font-sans"><%= mi + 1 %>. <%= m.title %></td><td class="text-right"><%= m.result.A.toFixed(2) %></td><td class="text-right"><%= m.result.W.toFixed(2) %></td><td class="text-right"><%= m.result.score.toFixed(2) %></td><td class="font-sans"><span class="badge <%= LBL[m.result.key] %>"><%= m.result.label %></span></td></tr>
+        <% m.plans.forEach(function (p) { if (!p.attempted) return; %>
+        <tr class="text-xs"><td class="pl-8 font-sans text-slate-500"><%= p.title %></td><td class="text-right"><%= p.result.A.toFixed(2) %></td><td class="text-right"><%= p.result.W.toFixed(2) %></td><td class="text-right"><%= p.result.score.toFixed(2) %></td><td class="font-sans"><span class="badge <%= LBL[p.result.key] %>"><%= p.result.label %></span></td></tr>
+        <% }) %>
+      <% }) %>
+      <% if (!F.modules.some(function (m) { return m.attempted; })) { %><tr><td colspan="5" class="py-6 text-center font-sans text-slate-500">Hali birorta element testi yechilmagan.</td></tr><% } %>
+    </tbody>
+  </table></div>
+  <% if (F.weak.length) { %>
+  <div class="mt-4 rounded-2xl bg-amber-50 p-4 text-sm dark:bg-amber-500/10">
+    <p class="mb-2 font-semibold text-amber-800 dark:text-amber-200">Takrorlash tavsiya etiladi (μ &lt; <%= F.pass %>):</p>
+    <ul class="space-y-1"><% F.weak.forEach(function (e) { %><li><a class="text-amber-900 hover:underline dark:text-amber-100" href="/learn/elementar/element/<%= e.id %>?retake=1#quiz"><%= e.title %></a> <span class="font-mono text-xs">μ = <%= (+e.score).toFixed(1) %></span></li><% }) %></ul>
+  </div>
+  <% } %>
+  <details class="mt-4 text-xs text-slate-500"><summary class="cursor-pointer font-semibold text-slate-700 dark:text-slate-300">Fuzzy qoidalar bazasi va tegishlilik funksiyalari</summary>
+    <ul class="mt-2 list-disc space-y-0.5 pl-5"><% FUZZY_RULES.forEach(function (r) { %><li><%= r %></li><% }) %></ul>
+    <p class="mt-2 font-mono" translate="no">past: trap(0, 0, 0.3, 0.5) · o'rta: tri(0.3, 0.55, 0.8) · yuqori: trap(0.6, 0.8, 1, 1) · centroid → [0;1] normallashtiriladi · baho: ≥0.85→5, ≥0.70→4, ≥0.50→3</p>
+  </details>
+</section>
+<% } %>
+<% if (mode.key === 'adaptive' && !user.isStaff) { %>
+<section class="reveal card card-pad mb-6 text-sm" data-adaptive-info>
+  <h2 class="mb-2 flex items-center gap-2 font-bold text-slate-900 dark:text-white"><%- icon('route', 'w-5 h-5 text-emerald-600') %> Uch darajali adaptiv o'qitish</h2>
+  <p class="text-slate-600 dark:text-slate-300">Har bir dars <span class="badge badge-green">Oddiy</span> → <span class="badge badge-amber">O'rtacha</span> → <span class="badge badge-red">Murakkab</span> darajalarda beriladi. Daraja testidan kamida <%= Math.round(passMark * 100) %>% to'g'ri javob bilan o'tsangiz, keyingi daraja ochiladi; murakkab darajadan so'ng keyingi dars boshlanadi. Ikki marta o'ta olmasangiz, tizim pastroq darajani takrorlashni tavsiya qiladi.</p>
+</section>
+<% } %>
+<% if (mode.key === 'neural') { %>
+<div class="mb-6 flex items-start gap-3 rounded-2xl bg-violet-50 p-4 text-sm text-violet-800 ring-1 ring-violet-100 dark:bg-violet-500/10 dark:text-violet-200 dark:ring-violet-500/20">
+  <%- icon('hub', 'w-5 h-5 shrink-0') %><p><b>Neyrotarmoq:</b> majburiy (1) o'quv elementlari o'zlashtirilmaguncha (kamida <%= Math.round(passMark * 100) %>%) ularga bog'liq elementlar yopiq turadi; qo'shimcha (0) elementlar ixtiyoriy. Tizim bilim darajangiz va unutish dinamikasini hisoblaydi, neyron tarmoq esa keyingi elementlarni o'zlashtirish ehtimolini bashorat qiladi.</p>
+</div>
+<% } %>
+
+
+<% if (typeof analysis !== 'undefined' && analysis) {
+  var REC = {
+    next: ['bg-brand-50 ring-brand-100 dark:bg-brand-500/10 dark:ring-brand-500/20', 'bg-brand-600', 'text-brand-700 dark:text-brand-300', 'target'],
+    advance: ['bg-emerald-50 ring-emerald-100 dark:bg-emerald-500/10 dark:ring-emerald-500/20', 'bg-emerald-500', 'text-emerald-700 dark:text-emerald-300', 'trendingUp'],
+    skip: ['bg-sky-50 ring-sky-100 dark:bg-sky-500/10 dark:ring-sky-500/20', 'bg-sky-500', 'text-sky-700 dark:text-sky-300', 'arrowRight'],
+    review: ['bg-amber-50 ring-amber-100 dark:bg-amber-500/10 dark:ring-amber-500/20', 'bg-amber-500', 'text-amber-700 dark:text-amber-300', 'refresh'],
+    remediate: ['bg-rose-50 ring-rose-100 dark:bg-rose-500/10 dark:ring-rose-500/20', 'bg-rose-500', 'text-rose-700 dark:text-rose-300', 'layers'] };
+  var ST = { mastered: ["O'zlashtirilgan", 'badge-emerald'], learned: ["O'rganilgan", 'badge-sky'], review: ['Takrorlash kerak', 'badge-amber'], learning: ["O'rganilmoqda", 'badge-violet'], new: ['Yangi', 'badge-slate'] };
+  var nodeMap = {}; analysis.nodes.forEach(function (n) { nodeMap[n.id] = n; });
+%>
+<section class="reveal card card-pad mb-6" id="neuro">
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h2 class="flex items-center gap-2 font-bold text-slate-900 dark:text-white"><%- icon('hub', 'w-5 h-5 text-violet-600') %> Neyrotarmoq tavsiyalari</h2>
+      <p class="text-xs text-slate-500">BKT bilim modeli · Ebbinghaus unutish egri chizig'i · MLP bashorati<%= analysis.model ? ' (model #' + analysis.model.id + ', AUC = ' + (analysis.model.auc || 0).toFixed(2) + ')' : ' (model hali o\'qitilmagan — BKT bashorati)' %></p>
+    </div>
+    <div class="grid grid-cols-3 gap-2 text-center text-xs">
+      <div class="rounded-xl bg-slate-50 px-3 py-2 dark:bg-slate-800/60"><p class="font-mono text-lg font-extrabold text-slate-900 dark:text-white"><%= Math.round(analysis.summary.mean * 100) %>%</p><p class="text-slate-500">O'rtacha M</p></div>
+      <div class="rounded-xl bg-slate-50 px-3 py-2 dark:bg-slate-800/60"><p class="font-mono text-lg font-extrabold text-emerald-600"><%= analysis.summary.mastered %>/<%= analysis.summary.total %></p><p class="text-slate-500">O'zlashtirilgan</p></div>
+      <div class="rounded-xl bg-slate-50 px-3 py-2 dark:bg-slate-800/60"><p class="font-mono text-lg font-extrabold text-amber-600"><%= analysis.summary.review %></p><p class="text-slate-500">Takrorlash</p></div>
+    </div>
+  </div>
+  <div class="grid gap-3 md:grid-cols-2">
+    <% analysis.recs.forEach(function (r) { var c = REC[r.type]; %>
+    <a href="/learn/<%= mode.key %>/element/<%= r.element.id %><%= r.type === 'review' || (r.type === 'remediate' && r.element.completed) ? '?review=1#quiz' : '' %>" class="flex items-start gap-3 rounded-2xl p-4 ring-1 transition hover:-translate-y-0.5 hover:shadow-md <%= c[0] %>" data-rec="<%= r.type %>">
+      <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white <%= c[1] %>"><%- icon(c[3], 'w-4 h-4') %></span>
+      <span class="min-w-0 flex-1">
+        <span class="block text-[11px] font-bold tracking-wide uppercase <%= c[2] %>"><%= r.title %></span>
+        <span class="block text-sm font-semibold text-slate-900 dark:text-white"><%= r.element.title %></span>
+        <span class="mt-1 block text-xs text-slate-600 dark:text-slate-300"><%= r.reason %></span>
+      </span>
+    </a>
+    <% }) %>
+  </div>
+  <details class="mt-4 text-xs text-slate-500">
+    <summary class="cursor-pointer font-semibold text-slate-700 dark:text-slate-300">Hisoblash formulalari</summary>
+    <div class="mt-2 space-y-1 font-mono" translate="no">
+      <p>BKT: P(L|1)=P(L)(1−S)/[P(L)(1−S)+(1−P(L))G];  P(L|0)=P(L)S/[P(L)S+(1−P(L))(1−G)];  P(L)←P(L|obs)+(1−P(L|obs))T</p>
+      <p>Unutish: R=(1+Δt/(9Sₛ))⁻¹;  M=P(L₀)+(P(L)−P(L₀))·R</p>
+      <p>MLP: p̂=σ(w₃·tanh(W₂·tanh(W₁x+b₁)+b₂)+b₃)</p>
+      <p>ZPD: U=exp(−(p̂−p*)²/(2σ²))·(1+β·d)·(1+γ·t),  p*=<%= analysis.params.pStar %>, σ=0.10, β=0.5, γ=0.25</p>
+      <p>P(L₀)=<%= analysis.params.L0 %>, T=<%= analysis.params.T %>, S=<%= analysis.params.S %>, G=<%= analysis.params.G %></p>
+    </div>
+  </details>
+</section>
+<% } %>
+
+<% if (!tree.modules.length) { %>
+  <%- include('../partials/empty', { emptyIcon: 'layers', emptyTitle: "Kursda hali modullar yo'q", emptyText: "O'qituvchi tez orada darslarni qo'shadi.", emptyAction: '' }) %>
+<% } %>
+
+<div class="space-y-5">
+  <% tree.modules.forEach(function (m, mi) { %>
+  <section class="reveal card overflow-hidden">
+    <div class="flex flex-wrap items-center gap-4 border-b border-slate-100 p-5 dark:border-slate-800">
+      <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br <%= mode.gradient %> text-lg font-extrabold text-white shadow-md"><%= mi + 1 %></span>
+      <div class="min-w-0 flex-1">
+        <h2 class="font-bold text-slate-900 dark:text-white"><%= m.title %></h2>
+        <p class="text-xs text-slate-500"><%= m.plans.length ? m.plans.length + ' reja · ' : '' %><%= m.done %>/<%= m.total %> element o'zlashtirildi<%= mode.key === 'neural' ? ' · ' + m.essentialDone + '/' + m.essentialTotal + ' majburiy' : '' %></p>
+      </div>
+      <div class="w-full sm:w-40"><div class="progress"><span class="bg-gradient-to-r <%= mode.gradient %>" style="width:0" data-width="<%= m.percent %>"></span></div></div>
+    </div>
+    <% var groups = (m.loose.length ? [{ title: null, elements: m.loose }] : []).concat(m.plans.filter(function (p) { return p.elements.length; })); %>
+    <% groups.forEach(function (gp, gi) { %>
+    <% if (gp.title) { %><div class="flex items-center gap-2 border-b border-slate-100 bg-slate-50/60 px-5 py-2 text-xs font-bold text-slate-500 dark:border-slate-800 dark:bg-slate-800/30"><%- icon('list', 'w-3.5 h-3.5') %> Reja <%= gi + 1 - (m.loose.length ? 1 : 0) %>. <%= gp.title %><span class="ml-auto font-normal"><%= gp.done %>/<%= gp.total %></span></div><% } %>
+    <ul class="divide-y divide-slate-100 dark:divide-slate-800">
+      <% gp.elements.forEach(function (e) { var locked = e.locked && !user.isStaff; %>
+      <li>
+        <a href="<%= locked ? '#' : '/learn/' + mode.key + '/element/' + e.id %>" class="flex items-center gap-4 px-5 py-3.5 transition <%= locked ? 'pointer-events-none cursor-not-allowed opacity-55' : 'hover:bg-slate-50 dark:hover:bg-slate-800/50' %>" <%- locked ? 'aria-disabled="true" tabindex="-1"' : '' %>>
+          <% if (e.completed) { %>
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white"><%- icon('check', 'w-4 h-4') %></span>
+          <% } else if (locked) { %>
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-400 dark:bg-slate-800"><%- icon('lock', 'w-4 h-4') %></span>
+          <% } else { %>
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-bold text-brand-600 ring-1 ring-brand-100 dark:bg-brand-500/10 dark:ring-brand-500/20"><%= e.index + 1 %></span>
+          <% } %>
+          <span class="min-w-0 flex-1">
+            <span class="block truncate text-sm font-semibold text-slate-800 dark:text-slate-100"><%= e.title %></span>
+            <span class="mt-0.5 flex flex-wrap items-center gap-x-3 text-xs text-slate-500">
+              <span class="flex items-center gap-1"><%- icon('clock', 'w-3 h-3') %> <%= e.duration_min %> daq</span>
+              <% if (e.video_url) { %><span class="flex items-center gap-1"><%- icon('video', 'w-3 h-3') %> Video</span><% } %>
+              <% if (e.question_count) { %><span class="flex items-center gap-1"><%- icon('quiz', 'w-3 h-3') %> <%= e.question_count %> savol</span><% } %>
+              <% if (e.attempts && !e.completed) { %><span class="text-amber-600"><%= e.attempts %> urinish</span><% } %>
+            </span>
+          </span>
+          <% if (typeof nodeMap !== 'undefined' && nodeMap[e.id]) { var nn = nodeMap[e.id]; %>
+            <span class="hidden w-40 shrink-0 sm:block" title="Samarali o'zlashtirish M = <%= Math.round(nn.M * 100) %>% · bashorat p̂ = <%= Math.round(nn.pHat * 100) %>%">
+              <span class="flex items-center justify-between gap-1 text-[10px] text-slate-500"><span class="badge whitespace-nowrap <%= ST[nn.status][1] %> !px-1.5 !py-0 text-[10px]"><%= ST[nn.status][0] %></span><span class="font-mono whitespace-nowrap">M <%= Math.round(nn.M * 100) %>%</span></span>
+              <span class="mt-1 block h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><span class="block h-full rounded-full <%= nn.M >= 0.85 ? 'bg-emerald-500' : nn.M >= 0.6 ? 'bg-sky-500' : 'bg-amber-500' %>" style="width:<%= Math.round(nn.M * 100) %>%"></span></span>
+            </span>
+          <% } %>
+          <% if (mode.key === 'neural') { %>
+            <span class="badge <%= e.is_essential ? 'badge-violet' : 'badge-slate' %>" title="<%= e.is_essential ? 'Majburiy element' : 'Qo‘shimcha element' %>"><%= e.is_essential ? '1 · Majburiy' : '0 · Qo‘shimcha' %></span>
+          <% } %>
+          <% if (mode.key === 'elementar' && e.score != null) { %><span class="badge <%= e.score >= 0.6 ? 'badge-green' : 'badge-amber' %> font-mono">μ = <%= (+e.score).toFixed(1) %></span><% } %>
+          <% if (mode.key === 'adaptive' && e.level) { var LVb = { 1: ['Oddiy', 'badge-green'], 2: ["O'rtacha", 'badge-amber'], 3: ['Murakkab', 'badge-red'] }; %><span class="badge <%= LVb[e.level][1] %>"><%= e.level %>-daraja · <%= LVb[e.level][0] %></span><% } %>
+          <% if (locked && e.blockers && e.blockers.length) { %><span class="hidden text-[11px] text-slate-400 md:inline">avval: <%= e.blockers[0].title %></span><% } %>
+          <% if (nextEl && nextEl.id === e.id && !e.completed) { %><span class="badge badge-brand animate-pulse">Keyingi</span><% } %>
+        </a>
+      </li>
+      <% }) %>
+    </ul>
+    <% }) %>
+  </section>
+  <% }) %>
+</div>
+<%- include('../partials/bottom') %>

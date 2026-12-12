@@ -1,0 +1,64 @@
+<%- include('../partials/top') %>
+<%
+  var ST = {
+    todo: ['Bajarilmagan', 'badge-brand', 'clipboard'],
+    submitted: ['Tekshirilmoqda', 'badge-amber', 'clock'],
+    graded: ['Baholangan', 'badge-green', 'checkCircle'],
+    overdue: ["Muddati o'tgan", 'badge-red', 'alert']
+  };
+%>
+<%- include('../partials/page-header', { title: 'Amaliy topshiriqlar', subtitle: "Amaliy mashg'ulotlar va mustaqil ta'lim topshiriqlari. Baholar joriy nazorat baliga qo'shiladi.", iconName: 'clipboard', crumbs: [{ label: 'Dashboard', href: '/dashboard' }, { label: 'Amaliy topshiriqlar' }], actions: user.isStaff ? '<a href="/admin/grading" class="btn btn-secondary">' + icon('checkCircle', 'w-4 h-4') + ' Baholash</a><a href="/admin/r/assignments/new" class="btn btn-primary">' + icon('plus', 'w-4 h-4') + ' Yangi topshiriq</a>' : '' }) %>
+
+<section class="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
+  <% [['', 'Jami', counts.all, 'list', 'text-slate-600 bg-slate-100 dark:bg-slate-800'], ['todo', 'Bajarilmagan', counts.todo, 'clipboard', 'text-brand-600 bg-brand-50 dark:bg-brand-500/10'], ['submitted', 'Tekshirilmoqda', counts.submitted, 'clock', 'text-amber-600 bg-amber-50 dark:bg-amber-500/10'], ['graded', 'Baholangan', counts.graded, 'checkCircle', 'text-emerald-600 bg-emerald-50 dark:bg-emerald-500/10'], ['overdue', "Muddati o'tgan", counts.overdue, 'alert', 'text-rose-600 bg-rose-50 dark:bg-rose-500/10']].forEach(function (c) { %>
+  <a href="<%= qs({ type: type, q: q }, { status: c[0] }) || '?' %>" class="reveal card flex items-center gap-3 p-4 transition hover:ring-brand-200 <%= status === c[0] ? 'ring-2 ring-brand-500' : '' %>">
+    <span class="flex h-10 w-10 items-center justify-center rounded-xl <%= c[4] %>"><%- icon(c[3], 'w-5 h-5') %></span>
+    <span><span class="block text-xl font-extrabold text-slate-900 dark:text-white"><%= c[2] %></span><span class="block text-[11px] font-medium text-slate-500"><%= c[1] %></span></span>
+  </a>
+  <% }) %>
+</section>
+
+<form class="mb-6 flex flex-col gap-3 sm:flex-row" method="get">
+  <% if (status) { %><input type="hidden" name="status" value="<%= status %>"><% } %>
+  <div class="relative flex-1">
+    <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-400"><%- icon('search', 'w-4 h-4') %></span>
+    <input name="q" value="<%= q %>" placeholder="Topshiriq qidirish…" class="input pl-10">
+  </div>
+  <select name="type" class="input sm:w-56" data-autosubmit>
+    <option value="">Barcha turlar</option>
+    <% Object.keys(TYPES).forEach(function (k) { %><option value="<%= k %>" <%= type === k ? 'selected' : '' %>><%= TYPES[k] %></option><% }) %>
+  </select>
+  <% if (!user.isStaff) { %><div class="hidden items-center rounded-xl bg-white px-4 text-sm ring-1 ring-slate-200 lg:flex dark:bg-slate-900 dark:ring-slate-700">O'rtacha baho: <b class="ml-1 text-brand-600"><%= avg %></b></div><% } %>
+</form>
+
+<% if (!list.length) { %>
+  <%- include('../partials/empty', { emptyIcon: 'clipboard', emptyTitle: 'Topshiriqlar topilmadi', emptyText: 'Filtrlarni o\'zgartirib ko\'ring.', emptyAction: '' }) %>
+<% } %>
+
+<div class="grid gap-4 lg:grid-cols-2">
+  <% list.forEach(function (a) { var st = ST[a.status]; var deadline = a.deadline ? fmt.parseUtc(a.deadline) : null; var soon = deadline && deadline > Date.now() && deadline - Date.now() < 3 * 86400000; %>
+  <a href="/practical/<%= a.id %>" class="reveal group card card-hover flex gap-4 p-5">
+    <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl <%= a.task_type === 'practical' ? 'bg-gradient-to-br from-brand-600 to-sky-500' : 'bg-gradient-to-br from-emerald-500 to-teal-600' %> text-white shadow-md"><%- icon(a.task_type === 'practical' ? 'wrench' : 'book', 'w-6 h-6') %></span>
+    <div class="min-w-0 flex-1">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="badge badge-slate"><%= TYPES[a.task_type] %></span>
+        <% if (!user.isStaff) { %><span class="badge <%= st[1] %>"><%- icon(st[2], 'w-3 h-3') %> <%= st[0] %></span><% } %>
+        <% if (a.is_late) { %><span class="badge badge-red">Kechikkan</span><% } %>
+        <% if (user.isStaff && a.pending_count) { %><span class="badge badge-amber"><%= a.pending_count %> ta tekshirilmagan</span><% } %>
+      </div>
+      <h3 class="mt-2 font-bold text-slate-900 group-hover:text-brand-700 dark:text-white"><%= a.title %></h3>
+      <p class="mt-1 line-clamp-2 text-sm text-slate-500"><%= a.description %></p>
+      <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+        <span class="flex items-center gap-1 <%= soon ? 'font-semibold text-rose-600' : 'text-slate-500' %>"><%- icon('calendar', 'w-3.5 h-3.5') %> <%= a.deadline ? fmt.dateTime(a.deadline) + ' (' + fmt.relative(a.deadline) + ')' : 'Muddatsiz' %></span>
+        <% if (user.isStaff) { %><span class="flex items-center gap-1 text-slate-500"><%- icon('users', 'w-3.5 h-3.5') %> <%= a.sub_count %> javob</span><% } %>
+      </div>
+    </div>
+    <% if (a.status === 'graded') { %>
+      <div class="flex flex-col items-center justify-center rounded-2xl bg-emerald-50 px-4 dark:bg-emerald-500/10">
+        <span class="text-2xl font-extrabold text-emerald-600"><%= a.grade %></span><span class="text-[10px] font-semibold text-emerald-700 uppercase dark:text-emerald-300">ball</span>
+      </div>
+    <% } %>
+  </a>
+  <% }) %>
+</div>
+<%- include('../partials/bottom') %>

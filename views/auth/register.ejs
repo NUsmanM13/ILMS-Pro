@@ -1,0 +1,46 @@
+<%- include('../partials/top', { bare: true, hideChat: true }) %>
+<%- include('_layout-top') %>
+      <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">Ro'yxatdan o'tish</h1>
+      <p class="mt-2 text-sm text-slate-500">Bir daqiqada hisob yarating va o'qishni boshlang.</p>
+
+      <form method="post" action="/register" class="mt-8 space-y-4" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="sm:col-span-2">
+            <label class="label" for="full_name">To'liq ism (F.I.Sh)</label>
+            <input id="full_name" name="full_name" value="<%= values.full_name || '' %>" required class="input <%= errors.full_name ? 'input-error' : '' %>" placeholder="Aziza Rahimova" autocomplete="name">
+            <% if (errors.full_name) { %><p class="error-text"><%= errors.full_name %></p><% } %>
+          </div>
+          <div>
+            <label class="label" for="username">Foydalanuvchi nomi</label>
+            <input id="username" name="username" value="<%= values.username || '' %>" required class="input <%= errors.username ? 'input-error' : '' %>" placeholder="aziza_r" autocomplete="username">
+            <% if (errors.username) { %><p class="error-text"><%= errors.username %></p><% } else { %><p class="help">Harflar, raqamlar va @ . + - _</p><% } %>
+          </div>
+          <div>
+            <label class="label" for="group_id">Guruh</label>
+            <select id="group_id" name="group_id" required class="input <%= errors.group_id ? 'input-error' : '' %>">
+              <option value="">— tanlang —</option>
+              <% groups.forEach(function (g) { %><option value="<%= g.id %>" <%= String(values.group_id) === String(g.id) ? 'selected' : '' %>><%= g.name %></option><% }) %>
+            </select>
+            <% if (errors.group_id) { %><p class="error-text"><%= errors.group_id %></p><% } %>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="label" for="email">Email <span class="font-normal text-slate-400">(ixtiyoriy)</span></label>
+            <input id="email" name="email" type="email" value="<%= values.email || '' %>" class="input <%= errors.email ? 'input-error' : '' %>" placeholder="aziza@example.com" autocomplete="email">
+            <% if (errors.email) { %><p class="error-text"><%= errors.email %></p><% } %>
+          </div>
+          <div>
+            <label class="label" for="password">Parol</label>
+            <input id="password" name="password" type="password" required class="input <%= errors.password ? 'input-error' : '' %>" autocomplete="new-password">
+            <% if (errors.password) { %><p class="error-text"><%= errors.password %></p><% } else { %><p class="help">Kamida 8 belgi, faqat raqam emas.</p><% } %>
+          </div>
+          <div>
+            <label class="label" for="password2">Parolni tasdiqlash</label>
+            <input id="password2" name="password2" type="password" required class="input <%= errors.password2 ? 'input-error' : '' %>" autocomplete="new-password">
+            <% if (errors.password2) { %><p class="error-text"><%= errors.password2 %></p><% } %>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-gradient btn-lg mt-2 w-full" data-loading="Yaratilmoqda…">Hisob yaratish <%- icon('sparkles', 'w-5 h-5') %></button>
+      </form>
+      <p class="mt-8 text-center text-sm text-slate-500">Hisobingiz bormi? <a href="/login" class="font-semibold text-brand-600 hover:underline">Kirish</a></p>
+<%- include('_layout-bottom') %>

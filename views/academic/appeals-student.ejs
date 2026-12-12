@@ -1,0 +1,29 @@
+<%- include('../partials/top') %>
+<%- include('../partials/page-header', { title: 'Apellyatsiya', subtitle: "Bahodan norozi bo'lsangiz, asoslangan ariza yuboring. Ariza fan o'qituvchisi va komissiya tomonidan ko'rib chiqiladi.", iconName: 'scale', crumbs: [{ label: 'Bosh sahifa', href: '/dashboard' }, { label: 'Apellyatsiya' }], actions: '' }) %>
+<div class="grid gap-6 lg:grid-cols-[22rem_1fr]">
+  <form method="post" action="/appeals?_csrf=<%= encodeURIComponent(csrfToken) %>" enctype="multipart/form-data" class="reveal card card-pad h-fit space-y-4">
+    <h2 class="font-bold text-slate-900 dark:text-white">Yangi ariza</h2>
+    <% if (!record.length) { %><p class="text-sm text-slate-500">Joriy semestrda fanlar yo'q.</p><% } else { %>
+    <div><label class="label">Fan</label><select name="discipline_id" required class="input"><% record.forEach(function (r) { %><option value="<%= r.id %>"><%= r.name %> (<%= r.total ?? '—' %>)</option><% }) %></select></div>
+    <div><label class="label">Nazorat turi</label><select name="component" required class="input"><% Object.keys(AC).forEach(function (k) { %><option value="<%= k %>"><%= AC[k] %></option><% }) %></select></div>
+    <div><label class="label">Asos</label><textarea name="reason" rows="5" required minlength="20" maxlength="3000" class="input" placeholder="Qaysi savol/ish bo'yicha, nima uchun bahoni noto'g'ri deb hisoblaysiz…"></textarea></div>
+    <%- include('../partials/dropzone', { fieldName: 'file', required: false, hint: "Ixtiyoriy: ish nusxasi yoki dalil (PDF, rasm)", accept: '' }) %>
+    <button type="submit" class="btn btn-primary w-full"><%- icon('send', 'w-4 h-4') %> Yuborish</button>
+    <% } %>
+  </form>
+  <section class="reveal card overflow-hidden">
+    <h2 class="p-5 font-bold text-slate-900 dark:text-white">Mening arizalarim</h2>
+    <% if (!items.length) { %><p class="px-5 pb-6 text-sm text-slate-500">Hali ariza yuborilmagan.</p><% } %>
+    <ul class="divide-y divide-slate-100 dark:divide-slate-800">
+      <% items.forEach(function (a) { %>
+      <li class="p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2"><p class="font-semibold"><%= a.discipline_name %> · <%= AC[a.component] %></p><span class="badge <%= a.status === 'accepted' ? 'badge-green' : a.status === 'pending' ? 'badge-amber' : 'badge-red' %>"><%= AS[a.status] %></span></div>
+        <p class="mt-1 text-sm text-slate-600 dark:text-slate-300"><%= a.reason %></p>
+        <% if (a.decision) { %><p class="mt-2 rounded-xl bg-slate-50 p-3 text-sm dark:bg-slate-800/60"><b>Qaror:</b> <%= a.decision %><% if (a.status === 'accepted') { %> — yangi ball: <b><%= a.new_value %></b><% } %></p><% } %>
+        <p class="mt-1 text-xs text-slate-400"><%= fmt.dateTime(a.created_at) %></p>
+      </li>
+      <% }) %>
+    </ul>
+  </section>
+</div>
+<%- include('../partials/bottom') %>

@@ -1,0 +1,78 @@
+<%- include('partials/top') %>
+<section class="relative mb-8 overflow-hidden rounded-3xl bg-gradient-to-br from-brand-700 via-brand-600 to-sky-500 p-6 text-white shadow-lift animate-fade-up sm:p-8">
+  <div class="absolute inset-0 bg-dots opacity-20"></div>
+  <div class="absolute -top-16 -right-16 h-56 w-56 rounded-full bg-white/15 blur-3xl animate-float"></div>
+  <div class="relative flex flex-col items-center gap-6 text-center sm:flex-row sm:text-left">
+    <span class="flex h-24 w-24 items-center justify-center rounded-3xl bg-white/20 text-3xl font-extrabold ring-4 ring-white/25 backdrop-blur"><%= fmt.initials(u.full_name || u.username) %></span>
+    <div class="flex-1">
+      <h1 class="text-3xl font-extrabold"><%= u.full_name || u.username %></h1>
+      <p class="mt-1 text-white/80">@<%= u.username %> · <%= u.role === 'admin' ? 'Administrator' : u.role === 'teacher' ? "O'qituvchi" : 'Talaba' %><%= u.group_name ? ' · ' + u.group_name : '' %></p>
+      <p class="mt-2 text-xs text-white/70">A'zo bo'lgan: <%= fmt.date(u.created_at) %> · Oxirgi kirish: <%= u.last_login_at ? fmt.relative(u.last_login_at) : '—' %></p>
+    </div>
+    <div class="grid grid-cols-4 gap-2">
+      <% [['Dars', counts.lessons], ['Test', counts.exams], ['Topshiriq', counts.tasks], ['Qayd', counts.notes]].forEach(function (c) { %>
+      <div class="rounded-2xl bg-white/15 px-3 py-2 text-center backdrop-blur"><p class="text-xl font-extrabold" data-count="<%= c[1] %>">0</p><p class="text-[10px] font-semibold uppercase opacity-80"><%= c[0] %></p></div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<div class="grid gap-6 lg:grid-cols-3">
+  <div class="space-y-6 lg:col-span-2">
+    <section class="reveal card card-pad">
+      <h2 class="mb-5 font-bold text-slate-900 dark:text-white">Shaxsiy ma'lumotlar</h2>
+      <form method="post" action="/profile" class="grid gap-4 sm:grid-cols-2">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="sm:col-span-2"><label class="label" for="full_name">To'liq ism</label><input id="full_name" name="full_name" value="<%= u.full_name %>" required maxlength="150" class="input"></div>
+        <div><label class="label" for="email">Email</label><input id="email" type="email" name="email" value="<%= u.email %>" maxlength="254" class="input"></div>
+        <div><label class="label">Guruh / bo'lim</label><input value="<%= u.group_name || (u.position || '—') %>" disabled class="input opacity-60"></div>
+        <div><label class="label" for="phone">Telefon</label><input id="phone" name="phone" value="<%= u.phone %>" maxlength="30" class="input" placeholder="+998"></div>
+        <div><label class="label">Login</label><input value="<%= u.username %>" disabled class="input opacity-60"></div>
+        <div class="flex items-end"><button type="submit" class="btn btn-primary w-full sm:w-auto"><%- icon('check', 'w-4 h-4') %> Saqlash</button></div>
+      </form>
+    </section>
+
+    <section id="security" class="reveal card card-pad scroll-mt-24">
+      <h2 class="mb-1 flex items-center gap-2 font-bold text-slate-900 dark:text-white"><%- icon('key', 'w-5 h-5 text-brand-500') %> Xavfsizlik</h2>
+      <p class="mb-5 text-xs text-slate-500">Parol o'zgartirilgach, boshqa qurilmalardagi sessiyalar avtomatik yopiladi.</p>
+      <form method="post" action="/profile/password" class="grid gap-4 sm:grid-cols-3">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div><label class="label" for="current">Joriy parol</label><input id="current" type="password" name="current" required class="input" autocomplete="current-password"></div>
+        <div><label class="label" for="password">Yangi parol</label><input id="password" type="password" name="password" required minlength="8" class="input" autocomplete="new-password"></div>
+        <div><label class="label" for="password2">Takrorlang</label><input id="password2" type="password" name="password2" required minlength="8" class="input" autocomplete="new-password"></div>
+        <div class="sm:col-span-3"><button type="submit" class="btn btn-secondary"><%- icon('shield', 'w-4 h-4') %> Parolni yangilash</button></div>
+      </form>
+    </section>
+  </div>
+
+  <aside class="space-y-6">
+    <section class="reveal card card-pad">
+      <h2 class="mb-4 flex items-center gap-2 font-bold text-slate-900 dark:text-white"><%- icon('note', 'w-5 h-5 text-amber-500') %> So'nggi qaydlarim</h2>
+      <% if (!notes.length) { %><p class="text-sm text-slate-500">Dars sahifalarida shaxsiy qaydlar yozishingiz mumkin.</p><% } %>
+      <ul class="space-y-3">
+        <% notes.forEach(function (n) { %>
+        <li>
+          <a href="/learn/<%= n.mode %>/element/<%= n.element_id %>" class="block rounded-xl bg-amber-50/60 p-3 ring-1 ring-amber-100 transition hover:bg-amber-50 dark:bg-amber-500/5 dark:ring-amber-500/20">
+            <p class="truncate text-xs font-bold text-amber-800 dark:text-amber-300"><%= n.title %></p>
+            <p class="mt-1 line-clamp-2 text-xs text-slate-600 dark:text-slate-400"><%= n.body %></p>
+          </a>
+        </li>
+        <% }) %>
+      </ul>
+    </section>
+    <section class="reveal card card-pad">
+      <h2 class="mb-3 font-bold text-slate-900 dark:text-white">Tezkor amallar</h2>
+      <div class="grid gap-2">
+        <% if (user.isStudent) { %>
+        <a href="/grades" class="btn btn-secondary justify-start whitespace-normal text-left"><%- icon('list', 'w-4 h-4') %> Baholarim</a>
+        <a href="/export/docx" class="btn btn-secondary justify-start whitespace-normal text-left"><%- icon('download', 'w-4 h-4') %> Natijalarni Word'da yuklash</a>
+        <a href="/certificate" class="btn btn-secondary justify-start whitespace-normal text-left"><%- icon('award', 'w-4 h-4') %> Sertifikat</a>
+        <% } else { %>
+        <a href="<%= panelHome %>" class="btn btn-secondary justify-start whitespace-normal text-left"><%- icon('dashboard', 'w-4 h-4') %> Kabinet</a>
+        <% } %>
+        <a href="/notifications" class="btn btn-secondary justify-start whitespace-normal text-left"><%- icon('bell', 'w-4 h-4') %> Bildirishnomalar</a>
+      </div>
+    </section>
+  </aside>
+</div>
+<%- include('partials/bottom') %>

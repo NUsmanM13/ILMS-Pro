@@ -1,0 +1,16 @@
+<%- include('../partials/top') %>
+<% var SB = { new: 'badge-amber', review: 'badge-sky', approved: 'badge-green', rejected: 'badge-red' }; %>
+<%- include('../partials/page-header', { title: 'Elektron arizalar', subtitle: "Talabalarning arizalari: ma'lumotnoma, akademik ta'til, ko'chirish, tiklash, grant, turar joy va boshqalar.", iconName: 'inbox', crumbs: [{ label: 'Boshqaruv', href: '/admin' }, { label: 'Arizalar' }], actions: '' }) %>
+<div class="mb-4 flex flex-wrap gap-2">
+  <a href="?" class="badge <%= !status ? 'badge-brand' : 'badge-slate' %>">Barchasi</a>
+  <% counts.forEach(function (c) { %><a href="?status=<%= c.key %>" class="badge <%= status === c.key ? 'badge-brand' : 'badge-slate' %>"><%= c.label %>: <%= c.n %></a><% }) %>
+  <form method="get" class="ml-auto"><input type="hidden" name="status" value="<%= status %>"><select name="kind" class="input !py-1.5 text-sm" data-autosubmit aria-label="Turi"><option value="">Barcha turlar</option><% Object.keys(APP_KINDS).forEach(function (k) { %><option value="<%= k %>" <%= k === kind ? 'selected' : '' %>><%= APP_KINDS[k] %></option><% }) %></select></form>
+</div>
+<div class="card overflow-hidden"><div class="overflow-x-auto"><table class="table min-w-[48rem] text-sm">
+  <thead><tr><th>№</th><th>Sana</th><th>Talaba</th><th>Turi</th><th>Holati</th><th></th></tr></thead>
+  <tbody>
+    <% rows.forEach(function (a) { %><tr><td class="font-mono text-xs"><%= a.number || a.id %></td><td class="text-xs"><%= fmt.dateTime(a.created_at) %></td><td><b><%= a.name %></b><br><span class="text-xs text-slate-500"><%= a.grp %></span></td><td><%= APP_KINDS[a.kind] || a.kind %></td><td><span class="badge <%= SB[a.status] %>"><%= APP_STATUS[a.status] %></span></td><td class="text-right"><a href="/admin/applications/<%= a.id %>" class="btn btn-secondary !py-1.5">Ko'rib chiqish</a></td></tr><% }) %>
+    <% if (!rows.length) { %><tr><td colspan="6" class="py-8 text-center text-slate-500">Arizalar yo'q</td></tr><% } %>
+  </tbody>
+</table></div></div>
+<%- include('../partials/bottom') %>

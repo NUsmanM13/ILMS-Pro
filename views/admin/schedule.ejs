@@ -1,0 +1,96 @@
+<%- include('../partials/top') %>
+<%
+  var mode = teacherId ? 'teacher' : room ? 'room' : 'group';
+  var editRow = editing || null;
+  var formWd = editRow ? editRow.weekday : add ? add[0] : 1;
+  var formPair = editRow ? editRow.pair : add ? add[1] : 1;
+  var curGroup = groups.find(function (g) { return g.id === groupId; });
+%>
+<%- include('../partials/page-header', { title: 'Dars jadvali', subtitle: (sem ? sem.name : 'Semestr belgilanmagan') + " · To'qnashuvlar (guruh, o'qituvchi, xona) avtomatik tekshiriladi", iconName: 'calendar', crumbs: [{ label: 'Boshqaruv', href: '/admin' }, { label: 'Dars jadvali' }], actions: '<a href="/admin/schedule/export" class="btn btn-secondary">' + icon('download', 'w-4 h-4') + ' Excel (barcha guruhlar)</a><a href="/admin/r/teaching_loads" class="btn btn-secondary">' + icon('clipboard', 'w-4 h-4') + " Yuklamalar</a>" }) %>
+
+<form method="get" class="mb-5 grid gap-3 sm:grid-cols-3">
+  <select name="group" class="input" data-autosubmit>
+    <option value="">— Guruh bo'yicha —</option>
+    <% groups.forEach(function (g) { %><option value="<%= g.id %>" <%= g.id === groupId ? 'selected' : '' %>><%= g.name %> (<%= g.course_year %>-kurs)</option><% }) %>
+  </select>
+  <select name="teacher" class="input" data-autosubmit>
+    <option value="">— O'qituvchi bo'yicha —</option>
+    <% teachers.forEach(function (t) { %><option value="<%= t.id %>" <%= t.id === teacherId ? 'selected' : '' %>><%= t.name %></option><% }) %>
+  </select>
+  <select name="room" class="input" data-autosubmit>
+    <option value="">— Xona bo'yicha —</option>
+    <% rooms.forEach(function (r) { %><option <%= r === room ? 'selected' : '' %>><%= r %></option><% }) %>
+  </select>
+</form>
+
+<% if (mode === 'group' && groupId) { %>
+<div class="grid gap-6 2xl:grid-cols-[1fr_22rem]">
+  <div>
+    <%- include('../partials/schedule-grid', { sgGrid: grid, sgPairs: pairs, U: U, sgEditable: true, sgGroupId: groupId, sgToday: 0, sgParity: null, sgShowGroup: false, sgShowTeacher: true }) %>
+  </div>
+  <aside class="space-y-6">
+    <section id="editor" class="card card-pad scroll-mt-24 <%= editRow || add ? 'ring-2 ring-brand-500' : '' %>">
+      <h2 class="mb-4 font-bold text-slate-900 dark:text-white"><%= editRow ? 'Darsni tahrirlash' : "Dars qo'shish" %> · <%= curGroup ? curGroup.name : '' %></h2>
+      <% if (!loads.length) { %>
+        <p class="text-sm text-slate-500">Bu guruh uchun joriy semestrda o'quv yuklamasi yo'q. Avval <a href="/admin/r/teaching_loads/new?group_id=<%= groupId %>" class="font-semibold text-brand-600">yuklama qo'shing</a>.</p>
+      <% } else { %>
+      <form method="post" action="/admin/schedule<%= editRow ? '/' + editRow.id : '' %>" class="space-y-3">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="group_id" value="<%= groupId %>">
+        <div>
+          <label class="label">Fan · turi · o'qituvchi</label>
+          <select name="load_id" required class="input">
+            <% loads.forEach(function (l) { %><option value="<%= l.id %>" <%= editRow && editRow.load_id === l.id ? 'selected' : '' %>><%= l.discipline_name %> · <%= U.LESSON_TYPES[l.lesson_type] %> · <%= l.teacher_name %></option><% }) %>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="label">Kun</label><select name="weekday" class="input"><% Object.keys(U.WEEKDAYS).forEach(function (d) { %><option value="<%= d %>" <%= +d === formWd ? 'selected' : '' %>><%= U.WEEKDAYS[d] %></option><% }) %></select></div>
+          <div><label class="label">Para</label><select name="pair" class="input"><% pairs.forEach(function (p) { %><option value="<%= p.pair %>" <%= p.pair === formPair ? 'selected' : '' %>><%= p.pair %> (<%= p.start %>)</option><% }) %></select></div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="label">Xona</label><input name="room" value="<%= editRow ? editRow.room : '' %>" maxlength="30" list="rooms" class="input" placeholder="A-201"><datalist id="rooms"><% rooms.forEach(function (r) { %><option value="<%= r %>"><% }) %></datalist></div>
+          <div><label class="label">Hafta</label><select name="week_type" class="input"><% Object.keys(U.WEEK_TYPES).forEach(function (k) { %><option value="<%= k %>" <%= editRow && editRow.week_type === k ? 'selected' : '' %>><%= U.WEEK_TYPES[k] %></option><% }) %></select></div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="submit" class="btn btn-primary flex-1"><%- icon('check', 'w-4 h-4') %> Saqlash</button>
+          <% if (editRow || add) { %><a href="?group=<%= groupId %>" class="btn btn-ghost">Bekor</a><% } %>
+        </div>
+      </form>
+      <% if (editRow) { %>
+      <form method="post" action="/admin/schedule/<%= editRow.id %>/delete" class="mt-3" data-confirm="Dars jadvaldan o'chirilsinmi?">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit" class="btn btn-sm btn-ghost w-full text-rose-600"><%- icon('trash', 'w-3.5 h-3.5') %> Jadvaldan o'chirish</button>
+      </form>
+      <% } %>
+      <% } %>
+    </section>
+    <section class="card card-pad">
+      <h3 class="mb-1 text-sm font-bold text-slate-900 dark:text-white">Avtomatik tuzish</h3>
+      <p class="mb-3 text-xs text-slate-500">Yetishmayotgan paralarni bo'sh vaqtlarga to'qnashuvsiz joylashtiradi: kunlar bo'yicha tekis, bir kunda bir fan bir marta, ma'ruzalar imkon qadar potok bilan.</p>
+      <form method="post" action="/admin/schedule-auto" class="flex items-end gap-2">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="group_id" value="<%= groupId %>">
+        <div class="flex-1"><label class="label text-xs">Kuniga eng ko'p para</label><select name="max_pair" class="input py-1.5"><% [3, 4, 5, 6].forEach(function (n) { %><option <%= n === 4 ? 'selected' : '' %>><%= n %></option><% }) %></select></div>
+        <button type="submit" class="btn btn-primary btn-sm"><%- icon('zap', 'w-4 h-4') %> Joylashtirish</button>
+      </form>
+      <form method="post" action="/admin/schedule-clear" class="mt-2" data-confirm="Guruhning joriy semestrdagi butun jadvali o'chirilsinmi?">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="group_id" value="<%= groupId %>">
+        <button type="submit" class="text-xs font-semibold text-rose-600 hover:underline">Guruh jadvalini tozalash</button>
+      </form>
+    </section>
+    <section class="card card-pad">
+      <h3 class="mb-3 text-sm font-bold text-slate-900 dark:text-white">Guruh yuklamasi</h3>
+      <ul class="space-y-2 text-sm">
+        <% loads.forEach(function (l) { var need = Math.ceil(l.hours / 2 / 15); %>
+        <li class="flex items-center gap-2"><span class="min-w-0 flex-1 truncate"><%= l.discipline_name %> <span class="text-xs text-slate-400">· <%= U.LESSON_TYPES[l.lesson_type] %></span></span><span class="badge <%= l.slots >= need ? 'badge-green' : 'badge-amber' %>"><%= l.slots %>/<%= need %></span></li>
+        <% }) %>
+      </ul>
+      <p class="mt-3 text-[11px] text-slate-400">Raqamlar: jadvaldagi haftalik paralar / tavsiya (soat ÷ 2 ÷ 15 hafta)</p>
+    </section>
+  </aside>
+</div>
+<% } else if (mode !== 'group') { %>
+  <%- include('../partials/schedule-grid', { sgGrid: grid, sgPairs: pairs, U: U, sgEditable: false, sgToday: 0, sgParity: null, sgShowGroup: true, sgShowTeacher: mode !== 'teacher' }) %>
+<% } else { %>
+  <%- include('../partials/empty', { emptyIcon: 'calendar', emptyTitle: 'Guruh tanlang', emptyText: "Avval guruhlar va o'quv yuklamasini kiriting.", emptyAction: '' }) %>
+<% } %>
+<%- include('../partials/bottom') %>

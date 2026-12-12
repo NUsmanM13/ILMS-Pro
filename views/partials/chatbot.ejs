@@ -1,0 +1,28 @@
+<div id="chatbot" class="no-print fixed right-4 bottom-4 z-[80] sm:right-6 sm:bottom-6">
+  <div data-chat-panel class="absolute right-0 bottom-20 hidden w-[23rem] max-w-[calc(100vw-2rem)] origin-bottom-right animate-scale-in overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+    <div class="relative overflow-hidden bg-gradient-to-br from-brand-700 via-brand-600 to-sky-500 px-5 py-4 text-white">
+      <div class="absolute -top-10 -right-10 h-32 w-32 rounded-full bg-white/10 blur-2xl"></div>
+      <div class="relative flex items-center gap-3">
+        <span class="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/25"><%- icon('bot', 'w-6 h-6') %>
+          <span class="absolute -right-0.5 -bottom-0.5 h-3 w-3 rounded-full bg-emerald-400 ring-2 ring-brand-600"></span>
+        </span>
+        <div class="flex-1">
+          <p class="font-bold">ILMS yordamchi</p>
+          <p class="text-xs text-white/75">Platforma va atamalar bo'yicha savollar</p>
+        </div>
+        <button type="button" class="rounded-lg p-1.5 text-white/80 hover:bg-white/15 hover:text-white" data-chat-clear title="Tarixni tozalash"><%- icon('refresh', 'w-4 h-4') %></button>
+        <button type="button" class="rounded-lg p-1.5 text-white/80 hover:bg-white/15 hover:text-white" data-chat-toggle aria-label="Yopish"><%- icon('x', 'w-5 h-5') %></button>
+      </div>
+    </div>
+    <div data-chat-messages class="scrollbar-thin h-80 space-y-3 overflow-y-auto bg-slate-50/60 p-4 dark:bg-slate-950/40"></div>
+    <div data-chat-suggest class="flex flex-wrap gap-1.5 border-t border-slate-100 px-4 py-2.5 dark:border-slate-800"></div>
+    <form data-chat-form class="flex items-center gap-2 border-t border-slate-100 p-3 dark:border-slate-800">
+      <input data-chat-input type="text" maxlength="500" autocomplete="off" placeholder="Savolingizni yozing…" class="input flex-1 rounded-full bg-slate-100 ring-transparent dark:bg-slate-800">
+      <button type="submit" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white shadow-lift transition hover:bg-brand-700 active:scale-95" aria-label="Yuborish"><%- icon('send', 'w-4 h-4') %></button>
+    </form>
+  </div>
+  <button type="button" data-chat-toggle class="group relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-600 to-sky-500 text-white shadow-lift transition hover:scale-105 hover:shadow-glow active:scale-95" aria-label="Chatbotni ochish">
+    <span class="absolute inset-0 rounded-2xl bg-brand-500 opacity-40 animate-ping [animation-duration:3s]"></span>
+    <span class="relative transition-transform group-hover:rotate-12"><%- icon('message', 'w-6 h-6') %></span>
+  </button>
+</div>

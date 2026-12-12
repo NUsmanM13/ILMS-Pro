@@ -1,0 +1,7 @@
+<%- include('../partials/top') %>
+<%- include('../partials/page-header', { title: "So'rovnoma natijalari", subtitle: "Siz haqingizdagi anonim talabalar so'rovnomalari natijalari.", iconName: 'poll', crumbs: [{ label: 'Bosh sahifa', href: '/teacher' }, { label: "So'rovnomalar" }], actions: '' }) %>
+<div class="grid gap-4 md:grid-cols-2">
+  <% rows.forEach(function (s) { %><a href="/teacher/surveys/<%= s.id %>" class="reveal card card-hover flex items-center gap-4 p-5"><span class="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/10"><%- icon('poll', 'w-5 h-5') %></span><span class="flex-1 font-bold"><%= s.title %></span><span class="font-mono text-sm font-bold"><%= s.n %> javob</span></a><% }) %>
+</div>
+<% if (!rows.length) { %><%- include('../partials/empty', { emptyIcon: 'poll', emptyTitle: "So'rovnomalar yo'q", emptyText: '', emptyAction: '' }) %><% } %>
+<%- include('../partials/bottom') %>

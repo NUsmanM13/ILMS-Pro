@@ -1,0 +1,30 @@
+<%- include('../partials/top') %>
+<%- include('../partials/page-header', { title: group.name + ' guruhi', subtitle: group.course_year + '-kurs · ' + rows.length + ' talaba', iconName: 'users', crumbs: [{ label: 'Guruhlarim', href: '/teacher/groups' }, { label: group.name }],
+  actions: '<a href="?discipline=' + discId + '&format=xlsx" class="btn btn-secondary">' + icon('download', 'w-4 h-4') + ' Excel</a><a href="/teacher/gradebook/' + sem.id + '/' + discId + '/' + group.id + '" class="btn btn-primary">' + icon('list', 'w-4 h-4') + ' Qaydnoma</a>' }) %>
+
+<div class="mb-5 inline-flex flex-wrap gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-900">
+  <% discs.forEach(function (d) { %><a href="?discipline=<%= d.id %>" class="tab <%= d.id === discId ? 'active' : '' %>"><%= d.name %></a><% }) %>
+</div>
+
+<div class="card overflow-hidden">
+  <div class="overflow-x-auto"><table class="table min-w-[44rem]">
+    <thead><tr><th>№</th><th>Talaba</th><th>Davomat</th><th>NB</th><th>JN</th><th>ON</th><th>YN</th><th>Jami</th><th>Platforma</th><th></th></tr></thead>
+    <tbody>
+      <% rows.forEach(function (r, i) { %>
+      <tr>
+        <td class="text-slate-400"><%= i + 1 %></td>
+        <td><p class="font-semibold text-slate-800 dark:text-slate-100"><%= r.full_name || r.username %></p><p class="text-xs text-slate-500"><%= r.student_code || '@' + r.username %></p></td>
+        <td><% if (r.att) { %><span class="font-semibold <%= r.att.risk ? 'text-rose-600' : '' %>"><%= r.att.percent %>%</span><% } else { %>—<% } %></td>
+        <td><%= r.att ? r.att.absent : 0 %></td>
+        <td><%= r.grade.jn !== null && r.grade.jn !== undefined ? r.grade.jn : '—' %></td>
+        <td><%= r.grade.on !== null && r.grade.on !== undefined ? r.grade.on : '—' %></td>
+        <td><%= r.grade.yn !== null && r.grade.yn !== undefined ? r.grade.yn : '—' %></td>
+        <td class="font-bold"><%= r.grade.total !== null && r.grade.total !== undefined ? r.grade.total : '—' %></td>
+        <td><div class="flex items-center gap-2"><div class="progress w-16"><span style="width:0" data-width="<%= r.m.total || 0 %>"></span></div><span class="text-xs font-semibold"><%= r.m.total || 0 %>%</span></div></td>
+        <td class="text-right"><a href="/students/<%= r.id %>" class="btn btn-sm btn-ghost" title="Batafsil"><%- icon('eye', 'w-4 h-4') %></a></td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table></div>
+</div>
+<%- include('../partials/bottom') %>

@@ -1,0 +1,21 @@
+<%- include('../partials/top') %>
+<% var pc = function (x) { return x == null ? '—' : Math.round(x * 1000) / 10 + '%'; }; %>
+<%- include('../partials/page-header', { title: 'Rektorat paneli', subtitle: "Universitet faoliyatining asosiy ko'rsatkichlari: kontingent, o'quv jarayoni sifati, moliya, kadrlar va ilmiy faoliyat.", iconName: 'chart', crumbs: [{ label: 'Boshqaruv', href: '/admin' }, { label: 'Rektorat' }], actions: '<a href="/admin/reports" class="btn btn-secondary">' + icon('download', 'w-4 h-4') + ' Hisobotlar</a>' }) %>
+<div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <% [['Talabalar (faol)', k.students, 'users', 'from-brand-600 to-sky-500'], ["Professor-o'qituvchilar", k.teachers, 'briefcase', 'from-emerald-500 to-teal-500'], ['Ilmiy darajali ulushi', pc(k.degreeShare), 'graduation', 'from-violet-500 to-fuchsia-500'], ['Xorijiy talabalar', k.foreign, 'globe', 'from-amber-500 to-orange-500'],
+      ['Davomat', pc(k.attendance), 'checkCircle', 'from-sky-500 to-cyan-500'], ["O'zlashtirish", pc(k.success), 'trendingUp', 'from-emerald-500 to-lime-500'], ['Sifat (4 va 5)', pc(k.quality), 'medal', 'from-indigo-500 to-violet-500'], ['Akademik qarzlar', k.debts, 'alert', 'from-rose-500 to-pink-500'],
+      ["Kontrakt to'lovi", pc(k.contractPaid), 'wallet', 'from-teal-500 to-emerald-600'], ["Stipendiya (shu oy)", fmt.num(k.stipendMonth) + " so'm", 'wallet', 'from-amber-500 to-yellow-500'], ['Ochiq arizalar', k.apps, 'inbox', 'from-slate-600 to-slate-800'], ['Nashrlar (shu yil)', k.pubs, 'book', 'from-fuchsia-500 to-rose-500']].forEach(function (c) { %>
+  <div class="reveal card flex items-center gap-4 p-5"><span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br <%= c[3] %> text-white shadow-md"><%- icon(c[2], 'w-6 h-6') %></span><span><span class="block text-xs text-slate-500"><%= c[0] %></span><span class="block font-mono text-2xl font-extrabold text-slate-900 dark:text-white"><%= c[1] %></span></span></div>
+  <% }) %>
+</div>
+<div class="mb-6 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+  <section class="reveal card card-pad"><h2 class="mb-3 text-sm font-bold">Fakultetlar</h2><%- include('../partials/bars', { items: byFaculty, color: 'bg-brand-500' }) %></section>
+  <section class="reveal card card-pad"><h2 class="mb-3 text-sm font-bold">Kurslar</h2><%- include('../partials/bars', { items: byCourse, color: 'bg-sky-500' }) %></section>
+  <section class="reveal card card-pad"><h2 class="mb-3 text-sm font-bold">Ta'lim shakli</h2><%- include('../partials/bars', { items: byForm, color: 'bg-emerald-500' }) %></section>
+  <section class="reveal card card-pad"><h2 class="mb-3 text-sm font-bold">To'lov turi</h2><%- include('../partials/bars', { items: byFunding, color: 'bg-amber-500' }) %></section>
+</div>
+<section class="reveal card card-pad">
+  <div class="mb-3 flex items-center justify-between"><h2 class="font-bold">KPI bo'yicha yetakchi o'qituvchilar</h2><a href="/admin/kpi" class="text-sm font-semibold text-brand-600">To'liq reyting →</a></div>
+  <ol class="space-y-2"><% kpiTop.forEach(function (t, i) { %><li class="flex items-center gap-3 text-sm"><span class="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 font-mono text-xs font-bold dark:bg-slate-800"><%= i + 1 %></span><span class="flex-1"><%= t.name %> <span class="text-xs text-slate-400"><%= t.department %></span></span><span class="w-40"><span class="block h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><span class="block h-full rounded-full bg-emerald-500" style="width:<%= t.total %>%"></span></span></span><span class="w-10 text-right font-mono font-bold"><%= t.total %></span></li><% }) %></ol>
+</section>
+<%- include('../partials/bottom') %>

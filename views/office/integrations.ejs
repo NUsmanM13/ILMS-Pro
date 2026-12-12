@@ -1,0 +1,24 @@
+<%- include('../partials/top') %>
+<%- include('../partials/page-header', { title: 'Integratsiyalar', subtitle: "OneID, vazirlik axborot tizimi API, E-IMZO va SMS xizmatlari. Ulanish uchun universitetga rasmiy berilgan kalitlar kerak; kalitlar kiritilmaguncha tizim mustaqil ishlaydi. Maxfiy kalitlar shifrlangan holda saqlanadi.", iconName: 'plug', crumbs: [{ label: 'Boshqaruv', href: '/admin' }, { label: 'Integratsiyalar' }], actions: '' }) %>
+<% if (test) { %>
+<div class="reveal mb-6 rounded-2xl p-4 text-sm <%= test.ok ? 'bg-emerald-50 text-emerald-900 ring-1 ring-emerald-200' : 'bg-rose-50 text-rose-900 ring-1 ring-rose-200' %>" role="status">
+  <b><%= (INTEG.find(function (g) { return g.key === test.key; }) || {}).title %>:</b> <%= test.message %>
+</div>
+<% } %>
+<form method="post" class="grid gap-6 lg:grid-cols-2" id="integ-form">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <% INTEG.forEach(function (g) { var on = configured[g.key]; %>
+  <section class="reveal card card-pad space-y-3">
+    <div class="flex items-center justify-between gap-2"><h2 class="font-bold text-slate-900 dark:text-white"><%= g.title %></h2><span class="badge <%= on ? 'badge-green' : 'badge-slate' %>"><%= on ? 'Sozlangan' : 'Ulanmagan' %></span></div>
+    <% g.fields.forEach(function (f) { var secret = SECRET.indexOf(f[0]) >= 0; %>
+    <div><label class="label" for="<%= f[0] %>"><%= f[1] %></label><input id="<%= f[0] %>" name="<%= f[0] %>" class="input font-mono text-sm" autocomplete="off" value="<%= secret && vals[f[0]] ? '••••••••' : vals[f[0]] %>" <%= secret ? 'type=password' : '' %>></div>
+    <% }) %>
+    <% if (g.key !== 'net') { %><button class="btn btn-secondary btn-sm" type="submit" formaction="/admin/integrations/test/<%= g.key %>" formnovalidate><%- icon('plug', 'w-4 h-4') %> Ulanishni tekshirish</button><% } %>
+  </section>
+  <% }) %>
+  <div class="lg:col-span-2 flex flex-wrap items-center justify-between gap-3">
+    <a href="/admin/integrations/export/students.json" class="btn btn-secondary"><%- icon('download', 'w-4 h-4') %> Vazirlik formatida talabalar (JSON)</a>
+    <button class="btn btn-primary" type="submit"><%- icon('save', 'w-4 h-4') %> Saqlash</button>
+  </div>
+</form>
+<%- include('../partials/bottom') %>

@@ -1,0 +1,25 @@
+<%- include('../partials/top') %>
+<%- include('../partials/page-header', { title: sv.title, subtitle: (sv.teacher_name ? sv.teacher_name + ' · ' : '') + R.n + ' ta anonim javob', iconName: 'poll', crumbs: [{ label: "So'rovnomalar", href: base + '/surveys' }, { label: 'Natijalar' }], actions: '' }) %>
+<% if (base === '/admin') { %>
+<div class="mb-4 flex gap-2">
+  <form method="post" action="/admin/surveys/<%= sv.id %>/toggle"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-secondary" type="submit"><%= sv.is_active ? 'Yopish' : 'Qayta ochish' %></button></form>
+  <form method="post" action="/admin/surveys/<%= sv.id %>/delete" data-confirm="So'rovnoma va barcha javoblar o'chirilsinmi?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-danger" type="submit">O'chirish</button></form>
+</div>
+<% } %>
+<div class="grid gap-4 md:grid-cols-2">
+  <% R.questions.forEach(function (q, i) { %>
+  <section class="reveal card card-pad" data-survey-q>
+    <p class="text-xs text-slate-500"><%= i + 1 %>-savol · <%= q.n %> javob</p>
+    <h2 class="mb-3 font-semibold text-slate-900 dark:text-white"><%= q.text %></h2>
+    <% if (q.kind === 'scale') { %>
+      <p class="mb-2 font-mono text-2xl font-extrabold text-brand-600"><%= q.mean == null ? '—' : q.mean.toFixed(2) %> <span class="text-sm text-slate-400">/ 5</span></p>
+      <%- include('../partials/bars', { items: [5, 4, 3, 2, 1].map(function (k) { return { label: k + ' ball', n: q.dist[k - 1] }; }), color: 'bg-brand-500' }) %>
+    <% } else if (q.kind === 'choice') { %>
+      <%- include('../partials/bars', { items: q.opts.map(function (o, k) { return { label: o, n: q.dist[k] }; }), color: 'bg-emerald-500' }) %>
+    <% } else { %>
+      <ul class="max-h-60 space-y-2 overflow-y-auto text-sm"><% q.texts.forEach(function (t) { %><li class="rounded-xl bg-slate-50 p-2 dark:bg-slate-800/50">«<%= t %>»</li><% }) %><% if (!q.texts.length) { %><li class="text-slate-500">Javoblar yo'q</li><% } %></ul>
+    <% } %>
+  </section>
+  <% }) %>
+</div>
+<%- include('../partials/bottom') %>

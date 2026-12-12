@@ -1,0 +1,59 @@
+<% if (!locals.bare) { %>
+      </div>
+    </main>
+    <footer class="no-print border-t border-slate-200/70 px-6 py-5 text-xs text-slate-400 dark:border-slate-800 lg:px-10 <%= locals.panel === 'student' && user ? 'mb-16 lg:mb-0' : '' %>">
+      <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 sm:flex-row">
+        <span>© <%= new Date().getFullYear() %> <%= universityName %> · <%= siteName %> — intellektual o'qitish tizimi</span>
+        <span class="flex items-center gap-3"><a href="/healthz" class="hover:text-brand-600">Tizim holati</a><span aria-hidden="true">·</span><span>Versiya <span translate="no">5.1</span></span></span>
+      </div>
+    </footer>
+  </div>
+</div>
+<% if (locals.panel === 'student' && user) { const bn = [['/dashboard', 'dashboard', 'Bosh sahifa'], ['/schedule', 'calendar', 'Jadval'], ['/learn', 'book', 'Kurslar'], ['/quiz', 'clipboard', 'Testlar'], ['/applications', 'inbox', 'Arizalar']]; %>
+<nav class="no-print fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl dark:border-slate-800 dark:bg-slate-950/95 lg:hidden" aria-label="Asosiy bo‘limlar">
+  <ul class="grid grid-cols-5">
+    <% bn.forEach(function (b) { const on = currentPath === b[0] || currentPath.indexOf(b[0] + '/') === 0; %>
+    <li><a href="<%= b[0] %>" class="flex flex-col items-center gap-0.5 px-1 py-2 text-[10.5px] font-medium <%= on ? 'text-brand-700 dark:text-brand-300' : 'text-slate-500' %>" <%- on ? 'aria-current="page"' : '' %>><%- icon(b[1], 'w-5 h-5') %><span class="truncate max-w-full"><%= b[2] %></span></a></li>
+    <% }) %>
+  </ul>
+</nav>
+<% } %>
+<% } %>
+
+<%# Toast xabarlar %>
+<div id="toasts" class="no-print pointer-events-none fixed top-4 right-4 z-[90] flex w-[calc(100%-2rem)] max-w-sm flex-col gap-3" aria-live="polite">
+  <% (locals.flashes || []).forEach(function (f) {
+    var map = { success: ['checkCircle', 'text-emerald-500', 'bg-emerald-500'], error: ['xCircle', 'text-rose-500', 'bg-rose-500'], warning: ['alert', 'text-amber-500', 'bg-amber-500'], info: ['info', 'text-brand-500', 'bg-brand-500'] };
+    var m = map[f.type] || map.info; %>
+    <div class="toast pointer-events-auto relative overflow-hidden rounded-2xl glass shadow-lift animate-slide-in-right" role="status">
+      <div class="flex items-start gap-3 p-4 pr-10">
+        <span class="mt-0.5 <%= m[1] %>"><%- icon(m[0], 'w-5 h-5') %></span>
+        <p class="text-sm font-medium text-slate-700 dark:text-slate-200"><%= f.message %></p>
+      </div>
+      <button type="button" class="toast-close absolute top-3 right-3 rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800" aria-label="Yopish"><%- icon('x', 'w-4 h-4') %></button>
+      <span class="toast-bar absolute bottom-0 left-0 h-0.5 w-full origin-left <%= m[2] %>"></span>
+    </div>
+  <% }) %>
+</div>
+
+<% if (!locals.hideChat && locals.panel === 'student') { %><%- include('chatbot') %><% } %>
+
+<%# Tasdiqlash oynasi %>
+<div id="confirm-modal" class="fixed inset-0 z-[95] hidden items-center justify-center p-4" role="dialog" aria-modal="true">
+  <div class="absolute inset-0 bg-slate-950/50 backdrop-blur-sm" data-close></div>
+  <div class="relative w-full max-w-md animate-scale-in card p-6">
+    <div class="flex items-start gap-4">
+      <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 dark:bg-rose-500/10"><%- icon('alert', 'w-6 h-6') %></div>
+      <div>
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white">Tasdiqlang</h3>
+        <p id="confirm-text" class="mt-1 text-sm text-slate-500 dark:text-slate-400">Ishonchingiz komilmi?</p>
+      </div>
+    </div>
+    <div class="mt-6 flex justify-end gap-2">
+      <button type="button" class="btn btn-secondary" data-close>Bekor qilish</button>
+      <button type="button" class="btn btn-danger" id="confirm-ok">Ha, davom etish</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

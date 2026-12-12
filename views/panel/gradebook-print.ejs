@@ -1,0 +1,44 @@
+<%- include('../partials/top', { bare: true, hideChat: true, bodyClass: 'bg-white' }) %>
+<div class="no-print flex justify-center gap-2 border-b border-slate-200 bg-slate-50 p-3">
+  <button type="button" class="btn btn-primary" data-print><%- icon('printer', 'w-4 h-4') %> Chop etish / PDF</button>
+</div>
+<main class="mx-auto max-w-[210mm] bg-white p-10 text-[13px] text-black">
+  <div class="text-center">
+    <p class="font-bold uppercase"><%= universityName %></p>
+    <p><%= group.faculty_name || '' %></p>
+    <h1 class="mt-4 text-lg font-bold uppercase">Reyting qaydnomasi</h1>
+    <p><%= sem.name %></p>
+  </div>
+  <table class="mt-5 w-full text-left">
+    <tr><td class="w-40 py-0.5 text-slate-600">Ta'lim yo'nalishi:</td><td class="font-semibold"><%= group.direction_name || '—' %></td></tr>
+    <tr><td class="py-0.5 text-slate-600">Guruh / kurs:</td><td class="font-semibold"><%= group.name %>, <%= group.course_year %>-kurs</td></tr>
+    <tr><td class="py-0.5 text-slate-600">Fan:</td><td class="font-semibold"><%= disc.name %><%= disc.code ? ' (' + disc.code + ')' : '' %>, <%= disc.credits %> kredit</td></tr>
+    <tr><td class="py-0.5 text-slate-600">O'qituvchi(lar):</td><td class="font-semibold"><%= teachers.join(', ') %></td></tr>
+  </table>
+  <table class="mt-5 w-full border-collapse text-center">
+    <thead>
+      <tr class="bg-slate-100">
+        <th class="border border-black px-1 py-1.5">№</th><th class="border border-black px-2 text-left">Talabaning F.I.Sh</th><th class="border border-black px-1">Talaba ID</th>
+        <th class="border border-black px-1">JN<br>(<%= scale.jn %>)</th><% if (scale.on2) { %><th class="border border-black px-1">ON1<br>(<%= scale.on1 %>)</th><th class="border border-black px-1">ON2<br>(<%= scale.on2 %>)</th><% } else { %><th class="border border-black px-1">ON<br>(<%= scale.on %>)</th><% } %><th class="border border-black px-1">YN<br>(<%= scale.yn %>)</th>
+        <th class="border border-black px-1">Jami<br>(100)</th><th class="border border-black px-1">Baho</th><th class="border border-black px-1">So'z bilan</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% rows.forEach(function (r, i) { %>
+      <tr>
+        <td class="border border-black py-1"><%= i + 1 %></td><td class="border border-black px-2 text-left"><%= r.full_name || r.username %></td><td class="border border-black"><%= r.student_code %></td>
+        <td class="border border-black"><%= r.jn !== null ? r.jn : '' %></td><% if (scale.on2) { %><td class="border border-black"><%= r.on1 !== null ? r.on1 : '' %></td><td class="border border-black"><%= r.on2 !== null ? r.on2 : '' %></td><% } else { %><td class="border border-black"><%= r.on !== null ? r.on : '' %></td><% } %><td class="border border-black"><%= r.yn !== null ? r.yn : (r.admitted === false ? 'r/y' : '') %></td>
+        <td class="border border-black font-bold"><%= r.total !== null ? r.total : '' %></td><td class="border border-black font-bold"><%= r.grade5 || '' %></td><td class="border border-black"><%= r.word %></td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <% var cnt = { 5: 0, 4: 0, 3: 0, 2: 0 }; rows.forEach(function (r) { if (r.grade5) cnt[r.grade5]++; }); %>
+  <p class="mt-4">A'lo: <b><%= cnt[5] %></b> · Yaxshi: <b><%= cnt[4] %></b> · Qoniqarli: <b><%= cnt[3] %></b> · Qoniqarsiz: <b><%= cnt[2] %></b> · r/y — yakuniyga ruxsat etilmagan</p>
+  <div class="mt-12 grid grid-cols-2 gap-10">
+    <div><p>O'qituvchi: ______________________</p><p class="mt-6">Kafedra mudiri: __________________</p></div>
+    <div><p>Dekan: __________________________</p><p class="mt-6">Sana: «____» ______________ 20___ y.</p></div>
+  </div>
+  <% if (lock) { %><p class="mt-8 text-xs text-slate-500">Qaydnoma tizimda yopilgan: <%= fmt.dateTime(lock.locked_at) %></p><% } %>
+</main>
+<%- include('../partials/bottom', { bare: true, hideChat: true }) %>

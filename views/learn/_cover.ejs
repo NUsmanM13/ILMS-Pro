@@ -1,0 +1,15 @@
+<%# Kurs muqovasi: rasm bo'lsa — rasm, bo'lmasa gradient + ikonka. Parametrlar: course, modeMeta, coverCls %>
+<div class="relative overflow-hidden bg-gradient-to-br <%= modeMeta.gradient %> <%= locals.coverCls || 'h-40' %>">
+  <% if (course.cover_id) { %>
+    <img src="/files/<%= course.cover_id %>?inline=1" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105">
+    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 to-transparent"></div>
+  <% } else { %>
+    <div class="absolute inset-0 bg-dots opacity-25"></div>
+    <div class="absolute -right-6 -bottom-6 text-white/20 transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-6"><%- icon(modeMeta.icon, 'w-36 h-36') %></div>
+    <% var _w = String(course.title).split(/\s+/).filter(function (w) { return w.length > 3 && !/^(umumiy|va)$/i.test(w); }); %>
+    <div class="absolute top-1/2 left-6 max-w-[70%] -translate-y-1/2">
+      <div class="text-4xl font-extrabold text-white/90 drop-shadow"><%= (_w.length > 1 ? _w[0][0] + _w[1][0] : (_w[0] || course.title).slice(0, 2)).toUpperCase() %></div>
+      <div class="mt-1 line-clamp-1 text-xs font-semibold tracking-wide text-white/70 uppercase"><%= _w.slice(0, 2).join(' ') %></div>
+    </div>
+  <% } %>
+</div>

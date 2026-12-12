@@ -1,0 +1,12 @@
+<%- include('../partials/top') %>
+<%- include('../partials/page-header', { title: 'Bitiruvchilar va diplomlar reyestri', subtitle: "Bitiruvchi kurs talabalari va bitirganlar, berilgan diplomlar (seriya, raqam, qayd raqami).", iconName: 'graduation', crumbs: [{ label: 'Boshqaruv', href: '/admin' }, { label: 'Bitiruvchilar' }], actions: '<a href="/admin/r/diplomas/new" class="btn btn-primary">' + icon('plus', 'w-4 h-4') + ' Diplom qo‘shish</a><a href="?export=xlsx" class="btn btn-secondary">' + icon('download', 'w-4 h-4') + ' Excel</a>' }) %>
+<div class="card overflow-hidden"><div class="overflow-x-auto"><table class="table min-w-[52rem] text-sm">
+  <thead><tr><th>F.I.Sh</th><th>Guruh</th><th>Yo'nalish</th><th>Holati</th><th>Diplom</th><th>Qayd raqami</th><th>Sana</th></tr></thead>
+  <tbody>
+    <% rows.forEach(function (s) { %><tr><td class="font-semibold"><%= s.full_name %></td><td><%= s.group_name %></td><td class="text-xs"><%= s.direction_name %></td><td><span class="badge <%= s.status === 'graduated' ? 'badge-green' : 'badge-slate' %>"><%= STATUS[s.status || 'active'] %></span></td>
+      <td><% if (s.diploma) { %><span class="font-mono"><%= s.diploma.series %> <%= s.diploma.number %></span><% if (s.diploma.honors) { %> <span class="badge badge-red">imtiyozli</span><% } %><% } else { %><span class="text-slate-400">—</span><% } %></td>
+      <td class="font-mono text-xs"><%= s.diploma ? s.diploma.reg_number : '' %></td><td><%= s.diploma ? fmt.date(s.diploma.issued_at + ' 12:00:00') : '' %></td></tr><% }) %>
+    <% if (!rows.length) { %><tr><td colspan="7" class="py-8 text-center text-slate-500">Bitiruvchilar yo'q</td></tr><% } %>
+  </tbody>
+</table></div></div>
+<%- include('../partials/bottom') %>

@@ -1,0 +1,25 @@
+<%- include('partials/top') %>
+<%
+  var acts = '<form method="post" action="/notifications/read-all"><input type="hidden" name="_csrf" value="' + csrfToken + '"><button class="btn btn-secondary" type="submit">' + icon('check', 'w-4 h-4') + " Barchasini o'qilgan qilish</button></form>" +
+             '<form method="post" action="/notifications/clear" data-confirm="O\'qilgan bildirishnomalar o\'chirilsinmi?"><input type="hidden" name="_csrf" value="' + csrfToken + '"><button class="btn btn-ghost" type="submit">' + icon('trash', 'w-4 h-4') + ' Tozalash</button></form>';
+%>
+<%- include('partials/page-header', { title: 'Bildirishnomalar', subtitle: 'Baholar, yangi topshiriqlar va materiallar haqida xabarlar.', iconName: 'bell', crumbs: [{ label: 'Dashboard', href: '/dashboard' }, { label: 'Bildirishnomalar' }], actions: items.length ? acts : '' }) %>
+<% if (!items.length) { %>
+  <%- include('partials/empty', { emptyIcon: 'bell', emptyTitle: "Bildirishnomalar yo'q", emptyText: 'Yangi voqealar bo\'lganda shu yerda ko\'rasiz.', emptyAction: '' }) %>
+<% } else { %>
+<div class="card divide-y divide-slate-100 overflow-hidden dark:divide-slate-800">
+  <% items.forEach(function (n) { %>
+  <a href="/notifications/<%= n.id %>/open" class="flex items-start gap-4 p-5 transition hover:bg-slate-50 dark:hover:bg-slate-800/50 <%= n.is_read ? '' : 'bg-brand-50/40 dark:bg-brand-500/5' %>">
+    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl <%= n.is_read ? 'bg-slate-100 text-slate-400 dark:bg-slate-800' : 'bg-gradient-to-br from-brand-600 to-sky-500 text-white shadow-md' %>"><%- icon('bell', 'w-4 h-4') %></span>
+    <div class="min-w-0 flex-1">
+      <p class="font-semibold text-slate-900 dark:text-white"><%= n.title %></p>
+      <% if (n.body) { %><p class="mt-0.5 text-sm text-slate-600 dark:text-slate-400"><%= n.body %></p><% } %>
+      <p class="mt-1 text-xs text-slate-400"><%= fmt.dateTime(n.created_at) %> · <%= fmt.relative(n.created_at) %></p>
+    </div>
+    <% if (!n.is_read) { %><span class="mt-2 h-2.5 w-2.5 rounded-full bg-brand-500 ring-4 ring-brand-100 dark:ring-brand-500/20"></span><% } %>
+  </a>
+  <% }) %>
+</div>
+<%- include('partials/pagination', { pg: pg }) %>
+<% } %>
+<%- include('partials/bottom') %>

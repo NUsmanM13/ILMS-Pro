@@ -1,0 +1,123 @@
+<%- include('../partials/top') %>
+<%
+  var r = resource;
+  var hasFile = !!r.fileField;
+  var action = crudBase + '/' + r.key + (isNew ? '' : '/' + id) + (hasFile ? '?_csrf=' + encodeURIComponent(csrfToken) : '');
+  var backHref = returnTo && returnTo.indexOf(base) === 0 ? returnTo : crudBase + '/' + r.key;
+  var mainFields = fields.filter(function (f) { return ['textarea', 'html'].indexOf(f.type) >= 0; });
+  var sideFields = fields.filter(function (f) { return ['textarea', 'html'].indexOf(f.type) < 0; });
+  function val(name) { var v = values[name]; return v === null || v === undefined ? '' : v; }
+%>
+<%- include('../partials/page-header', { title: isNew ? 'Yangi ' + r.single.toLowerCase() : r.single + ' #' + id, subtitle: r.title, iconName: r.icon, crumbs: [{ label: 'Kabinet', href: base }, { label: r.title, href: crudBase + '/' + r.key }, { label: isNew ? "Qo'shish" : 'Tahrirlash' }], actions: '' }) %>
+
+<% if (Object.keys(errors).length) { %>
+<div class="mb-6 flex items-start gap-3 rounded-2xl bg-rose-50 p-4 text-sm text-rose-700 ring-1 ring-rose-100 animate-wiggle dark:bg-rose-500/10 dark:text-rose-300 dark:ring-rose-500/20">
+  <%- icon('alert', 'w-5 h-5 shrink-0') %> Formada xatolar bor. Iltimos, belgilangan maydonlarni tuzating.
+</div>
+<% } %>
+
+<form method="post" action="<%= action %>" <%- hasFile ? 'enctype="multipart/form-data"' : '' %> class="grid gap-6 <%= mainFields.length ? 'lg:grid-cols-3' : '' %>" novalidate>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <input type="hidden" name="return_to" value="<%= returnTo || '' %>">
+
+  <%# Maydon chizuvchi %>
+  <% function field(f) { var err = errors[f.name]; var id_ = 'f_' + f.name; %>
+    <div class="<%= f.type === 'bool' ? '' : '' %>">
+      <% if (f.type === 'bool') { %>
+        <label class="flex items-center justify-between gap-4 rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-100 dark:bg-slate-800/50 dark:ring-slate-700 <%= f.readonly ? 'opacity-60' : '' %>">
+          <span class="text-sm font-semibold text-slate-700 dark:text-slate-200"><%= f.label %></span>
+          <% if (!f.readonly) { %><input type="hidden" name="<%= f.name %>" value="0"><% } %>
+          <input type="checkbox" name="<%= f.name %>" value="1" class="checkbox h-5 w-5" <%= String(val(f.name)) === '1' || val(f.name) === true ? 'checked' : '' %> <%= f.readonly ? 'disabled' : '' %>>
+        </label>
+      <% } else { %>
+        <label class="label" for="<%= id_ %>"><%= f.label %><% if (f.required) { %> <span class="text-rose-500">*</span><% } %></label>
+        <% if (f.readonly) { %>
+          <div class="input bg-slate-50 text-slate-600 dark:bg-slate-800/60 dark:text-slate-300 <%= f.type === 'textarea' ? 'min-h-20 whitespace-pre-line' : '' %>">
+            <% if (f.type === 'fk') { var o = (options[f.name] || []).find(function (x) { return x.id === Number(val(f.name)); }); %><%= o ? o.label : '—' %>
+            <% } else if (f.type === 'datetime') { %><%= val(f.name) ? val(f.name).replace('T', ' ') : '—' %>
+            <% } else { %><%= val(f.name) || '—' %><% } %>
+          </div>
+        <% } else if (f.type === 'textarea') { %>
+          <textarea id="<%= id_ %>" name="<%= f.name %>" rows="5" <%= f.required ? 'required' : '' %> maxlength="<%= f.max || 20000 %>" class="input <%= err ? 'input-error' : '' %>"><%= val(f.name) %></textarea>
+        <% } else if (f.type === 'html') { %>
+          <div class="mb-2 flex justify-end"><button type="button" class="btn btn-sm btn-soft" data-html-preview="<%= id_ %>">Ko'rish</button></div>
+          <textarea id="<%= id_ %>" name="<%= f.name %>" rows="18" class="input font-mono text-xs leading-relaxed <%= err ? 'input-error' : '' %>" spellcheck="false"><%= val(f.name) %></textarea>
+          <div id="<%= id_ %>-preview" class="hidden"></div>
+        <% } else if (f.type === 'select') { %>
+          <select id="<%= id_ %>" name="<%= f.name %>" class="input <%= err ? 'input-error' : '' %>" <%= f.required ? 'required' : '' %>>
+            <% if (!f.required) { %><option value="">—</option><% } %>
+            <% Object.keys(f.options).forEach(function (k) { %><option value="<%= k %>" <%= String(val(f.name)) === String(k) ? 'selected' : '' %>><%= f.options[k] %></option><% }) %>
+          </select>
+        <% } else if (f.type === 'fk') { %>
+          <select id="<%= id_ %>" name="<%= f.name %>" class="input <%= err ? 'input-error' : '' %>" <%= f.required ? 'required' : '' %>>
+            <option value="">— tanlang —</option>
+            <% (options[f.name] || []).forEach(function (o) { %><option value="<%= o.id %>" <%= String(val(f.name)) === String(o.id) ? 'selected' : '' %>><%= o.label %></option><% }) %>
+          </select>
+        <% } else if (f.type === 'file') { var cur = files[f.name]; %>
+          <% if (cur) { %>
+            <div class="mb-3 flex items-center gap-3 rounded-xl bg-slate-50 p-3 ring-1 ring-slate-100 dark:bg-slate-800/60 dark:ring-slate-700">
+              <% if (f.images) { %><img src="/files/<%= cur.id %>?inline=1" alt="" class="h-12 w-16 rounded-lg object-cover"><% } else { %><%- icon('file', 'w-5 h-5 text-brand-600') %><% } %>
+              <a href="/files/<%= cur.id %>" class="min-w-0 flex-1 truncate text-sm font-medium hover:text-brand-600"><%= cur.original_name %></a>
+              <% if (!f.required) { %><label class="flex items-center gap-1.5 text-xs text-rose-600"><input type="checkbox" name="<%= f.name %>__clear" value="1" class="checkbox"> O'chirish</label><% } %>
+            </div>
+          <% } %>
+          <%- include('../partials/dropzone', { fieldName: f.name, required: false, hint: f.images ? 'PNG, JPG, WEBP, GIF · maks. 25 MB' : '', accept: f.images ? 'image/png,image/jpeg,image/webp,image/gif' : '' }) %>
+        <% } else { %>
+          <input id="<%= id_ %>" name="<%= f.name %>"
+            type="<%= { number: 'number', float: 'number', datetime: 'datetime-local', date: 'date', url: 'url', email: 'email', password: 'password' }[f.type] || 'text' %>"
+            <%- f.type === 'float' ? 'step="any"' : '' %> <%- f.min !== undefined ? 'min="' + f.min + '"' : '' %> <%- f.max !== undefined && f.type !== 'text' ? 'max="' + f.max + '"' : '' %>
+            <%- f.type === 'text' && f.max ? 'maxlength="' + f.max + '"' : '' %>
+            value="<%= f.type === 'password' ? '' : val(f.name) %>" <%= f.required && f.type !== 'password' ? 'required' : '' %>
+            <%- f.type === 'password' ? 'autocomplete="new-password"' : '' %>
+            class="input <%= err ? 'input-error' : '' %>">
+        <% } %>
+      <% } %>
+      <% if (err) { %><p class="error-text"><%= err %></p><% } else if (f.help) { %><p class="help"><%= f.help %></p><% } %>
+    </div>
+  <% } %>
+
+  <% if (mainFields.length) { %>
+  <div class="space-y-6 lg:col-span-2">
+    <div class="card card-pad space-y-5">
+      <% sideFields.filter(function (f) { return f.type === 'text'; }).forEach(field) %>
+      <% mainFields.forEach(field) %>
+    </div>
+  </div>
+  <div class="space-y-6">
+    <div class="card card-pad space-y-5">
+      <% sideFields.filter(function (f) { return f.type !== 'text'; }).forEach(field) %>
+    </div>
+    <div class="card card-pad sticky top-24 space-y-2">
+      <button type="submit" class="btn btn-primary w-full" data-loading="Saqlanmoqda…"><%- icon('check', 'w-4 h-4') %> Saqlash</button>
+      <% if (isNew) { %><button type="submit" name="_addAnother" value="1" class="btn btn-secondary w-full">Saqlab, yana qo'shish</button><% } %>
+      <a href="<%= backHref %>" class="btn btn-ghost w-full">Bekor qilish</a>
+    </div>
+  </div>
+  <% } else { %>
+  <div class="card card-pad max-w-3xl space-y-5">
+    <div class="grid gap-5 sm:grid-cols-2">
+      <% sideFields.forEach(function (f) { %><div class="<%= f.type === 'bool' || f.type === 'file' ? 'sm:col-span-2' : '' %>"><% field(f) %></div><% }) %>
+    </div>
+    <div class="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-5 dark:border-slate-800">
+      <a href="<%= backHref %>" class="btn btn-ghost">Bekor qilish</a>
+      <% if (isNew) { %><button type="submit" name="_addAnother" value="1" class="btn btn-secondary">Saqlab, yana qo'shish</button><% } %>
+      <button type="submit" class="btn btn-primary" data-loading="Saqlanmoqda…"><%- icon('check', 'w-4 h-4') %> Saqlash</button>
+    </div>
+  </div>
+  <% } %>
+</form>
+
+<% if (!isNew && r.key === 'users' && locals.panel === 'admin') { %>
+<form method="post" action="/admin/users/<%= id %>/reset-password" class="mt-6" data-confirm="Foydalanuvchiga yangi vaqtinchalik parol yaratilsinmi? U keyingi kirishda parolni almashtiradi.">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <button type="submit" class="btn btn-secondary"><%- icon('key', 'w-4 h-4') %> Vaqtinchalik parol yaratish</button>
+</form>
+<% } %>
+<% if (!isNew) { %>
+<form method="post" action="<%= crudBase %>/<%= r.key %>/<%= id %>/delete" class="mt-6" data-confirm="Bu yozuv butunlay o'chirilsinmi? Bog'liq ma'lumotlar ham o'chishi mumkin.">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <input type="hidden" name="return_to" value="<%= returnTo || '' %>">
+  <button type="submit" class="btn btn-ghost text-rose-600"><%- icon('trash', 'w-4 h-4') %> O'chirish</button>
+</form>
+<% } %>
+<%- include('../partials/bottom') %>

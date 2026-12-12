@@ -1,0 +1,38 @@
+<%- include('../partials/top') %>
+<%- include('../partials/page-header', { title: 'Talabalar reytingi', subtitle: 'Har bir talabaning modullar, nazoratlar va umumiy natijasi. Excel formatda yuklab olish mumkin.', iconName: 'chart', crumbs: [{ label: 'Boshqaruv', href: '/admin' }, { label: 'Talabalar hisoboti' }], actions: '<a href="/admin/students' + qs({ group: group, q: q, format: 'xlsx' }) + '" class="btn btn-secondary">' + icon('download', 'w-4 h-4') + ' Excel</a>' }) %>
+
+<form method="get" class="mb-6 flex flex-col gap-3 sm:flex-row">
+  <div class="relative flex-1">
+    <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-400"><%- icon('search', 'w-4 h-4') %></span>
+    <input name="q" value="<%= q %>" placeholder="Ism yoki login…" class="input pl-10">
+  </div>
+  <select name="group" class="input sm:w-56" data-autosubmit>
+    <option value="">Barcha guruhlar</option>
+    <% groups.forEach(function (g) { %><option <%= group === g ? 'selected' : '' %>><%= g %></option><% }) %>
+  </select>
+</form>
+
+<div class="card overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="table">
+      <thead><tr><th>#</th><th>Talaba</th><th>Elem.</th><th>Adapt.</th><th>Neyrotarmoq</th><th>Oraliq</th><th>Joriy</th><th>Yakuniy</th><th>Umumiy</th><th></th></tr></thead>
+      <tbody>
+        <% if (!list.length) { %><tr><td colspan="10" class="py-10 text-center text-slate-500">Talabalar topilmadi</td></tr><% } %>
+        <% list.forEach(function (r) { %>
+        <tr>
+          <td class="font-bold text-slate-400"><%= r.rank %></td>
+          <td><p class="font-semibold text-slate-800 dark:text-slate-100"><%= r.full_name || r.username %></p><p class="text-xs text-slate-500">@<%= r.username %><%= r.group_name ? ' · ' + r.group_name : '' %></p></td>
+          <td><%= r.e_percent %>%</td><td><%= r.a_percent %>%</td><td><%= r.n_percent %>%</td>
+          <td class="font-semibold"><%= r.oraliq %></td><td class="font-semibold"><%= r.joriy %></td><td class="font-semibold"><%= r.yakuniy %></td>
+          <td><span class="badge <%= r.total >= threshold ? 'badge-green' : 'badge-slate' %> text-sm"><%= r.total %>%</span></td>
+          <td class="whitespace-nowrap text-right">
+            <a href="/students/<%= r.id %>" class="btn btn-sm btn-ghost" title="Batafsil"><%- icon('eye', 'w-4 h-4') %></a>
+            
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/bottom') %>

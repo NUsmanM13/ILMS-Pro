@@ -1,0 +1,15 @@
+<% if (pg && pg.pages > 1) {
+  var start = Math.max(1, pg.page - 2), end = Math.min(pg.pages, pg.page + 2); %>
+<nav class="mt-6 flex flex-wrap items-center justify-between gap-3" aria-label="Sahifalar">
+  <p class="text-xs text-slate-500">Jami <b class="text-slate-700 dark:text-slate-300"><%= pg.total %></b> ta · <%= pg.page %>/<%= pg.pages %>-sahifa</p>
+  <div class="flex items-center gap-1">
+    <a href="<%= qs(query, { page: pg.page - 1 }) || '?' %>" class="btn btn-sm btn-secondary <%= pg.page <= 1 ? 'pointer-events-none opacity-40' : '' %>"><%- icon('chevronLeft', 'w-4 h-4') %></a>
+    <% if (start > 1) { %><a href="<%= qs(query, { page: 1 }) %>" class="btn btn-sm btn-ghost">1</a><% if (start > 2) { %><span class="px-1 text-slate-400">…</span><% } %><% } %>
+    <% for (var p = start; p <= end; p++) { %>
+      <a href="<%= qs(query, { page: p }) %>" class="btn btn-sm <%= p === pg.page ? 'btn-primary' : 'btn-ghost' %>"><%= p %></a>
+    <% } %>
+    <% if (end < pg.pages) { %><% if (end < pg.pages - 1) { %><span class="px-1 text-slate-400">…</span><% } %><a href="<%= qs(query, { page: pg.pages }) %>" class="btn btn-sm btn-ghost"><%= pg.pages %></a><% } %>
+    <a href="<%= qs(query, { page: pg.page + 1 }) %>" class="btn btn-sm btn-secondary <%= pg.page >= pg.pages ? 'pointer-events-none opacity-40' : '' %>"><%- icon('chevronRight', 'w-4 h-4') %></a>
+  </div>
+</nav>
+<% } %>

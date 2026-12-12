@@ -1,0 +1,81 @@
+<% if (eligible && cert) { %>
+<%- include('partials/top', { bare: true, hideChat: true, bodyClass: 'bg-slate-100 dark:bg-slate-950' }) %>
+<div class="no-print sticky top-0 z-20 border-b border-slate-200 bg-white/80 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-950/80">
+  <div class="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4">
+    <a href="/dashboard" class="btn btn-ghost"><%- icon('arrowLeft', 'w-4 h-4') %> Dashboard</a>
+    <div class="ml-auto flex flex-wrap gap-2">
+      <button type="button" class="btn btn-secondary" data-copy="<%= verifyUrl %>"><%- icon('copy', 'w-4 h-4') %><span class="hidden sm:inline">Havolani nusxalash</span></button>
+      <button type="button" class="btn btn-gradient" data-print><%- icon('printer', 'w-4 h-4') %> Chop etish / PDF</button>
+    </div>
+  </div>
+</div>
+<main class="flex justify-center overflow-x-auto px-4 py-10">
+  <div class="print-area relative aspect-[297/210] w-[1100px] min-w-[860px] shrink-0 overflow-hidden rounded-xl bg-white shadow-2xl animate-scale-in">
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,#eef2ff,transparent_45%),radial-gradient(circle_at_bottom_right,#fae8ff,transparent_45%)]"></div>
+    <div class="absolute inset-5 rounded-lg border-2 border-brand-200"></div>
+    <div class="absolute inset-7 rounded-md border border-brand-100"></div>
+    <div class="absolute -top-24 -left-24 h-72 w-72 rounded-full bg-gradient-to-br from-brand-600 to-sky-500 opacity-90"></div>
+    <div class="absolute -right-24 -bottom-24 h-72 w-72 rounded-full bg-gradient-to-br from-fuchsia-500 to-violet-600 opacity-90"></div>
+    <div class="relative flex h-full flex-col items-center justify-center px-24 text-center">
+      <div class="flex items-center gap-3 text-brand-700">
+        <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-600 to-sky-500 text-white shadow-lg"><%- icon('brain', 'w-7 h-7') %></span>
+        <span class="text-2xl font-extrabold tracking-tight"><%= siteName %></span>
+      </div>
+      <p class="mt-8 text-sm font-bold tracking-[0.5em] text-slate-400 uppercase">Sertifikat</p>
+      <h1 class="mt-2 text-5xl font-extrabold tracking-tight text-slate-900">Muvaffaqiyat sertifikati</h1>
+      <p class="mt-8 text-base text-slate-500">Ushbu sertifikat bilan taqdirlanadi</p>
+      <p class="mt-3 border-b-2 border-brand-200 px-10 pb-3 font-serif text-5xl text-brand-700 italic"><%= user.full_name || user.username %></p>
+      <p class="mt-6 max-w-2xl text-[15px] leading-relaxed text-slate-600">
+        <%= siteName %> intellektual o'qitish tizimida o'quv modullari, amaliy topshiriqlar va yakuniy test sinovlarini muvaffaqiyatli tamomlab,
+        <b class="text-slate-900"><%= cert.mastery %>%</b> umumiy o'zlashtirish darajasini ko'rsatgani uchun.
+      </p>
+      <div class="mt-10 grid w-full max-w-3xl grid-cols-3 items-end gap-8 text-sm">
+        <div><p class="font-bold text-slate-800"><%= fmt.date(cert.issued_at) %></p><p class="mt-1 border-t border-slate-300 pt-1 text-xs text-slate-500">Berilgan sana</p></div>
+        <div class="flex justify-center">
+          <div class="flex h-24 w-24 flex-col items-center justify-center rounded-full bg-gradient-to-br from-amber-300 to-amber-500 text-white shadow-lg ring-4 ring-amber-200">
+            <%- icon('award', 'w-8 h-8') %><span class="text-xs font-extrabold"><%= cert.mastery %>%</span>
+          </div>
+        </div>
+        <div><p class="font-mono text-xs font-bold text-slate-800"><%= cert.code %></p><p class="mt-1 border-t border-slate-300 pt-1 text-xs text-slate-500">Tekshirish kodi</p></div>
+      </div>
+      <p class="mt-6 text-[11px] text-slate-400">Haqiqiyligini tekshirish: <%= verifyUrl %></p>
+    </div>
+  </div>
+</main>
+<%- include('partials/bottom', { bare: true, hideChat: true }) %>
+<% } else { %>
+<%- include('partials/top') %>
+<%- include('partials/page-header', { title: 'Sertifikat', subtitle: 'Umumiy o\'zlashtirish ' + m.threshold + '% ga yetganda raqamli sertifikat avtomatik beriladi.', iconName: 'award', crumbs: [{ label: 'Dashboard', href: '/dashboard' }, { label: 'Sertifikat' }], actions: '' }) %>
+<div class="grid gap-6 lg:grid-cols-[auto_1fr]">
+  <section class="reveal card card-pad flex flex-col items-center justify-center text-center">
+    <div class="relative">
+      <%- include('partials/ring', { value: m.total_mastery, size: 180, stroke: 14, label: 'Hozirgi natija', gradId: 'certRing', from: '#f59e0b', to: '#ec4899', sub: '', textCls: '' }) %>
+      <span class="absolute -right-2 -bottom-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-900 text-white shadow-lg dark:bg-white dark:text-slate-900"><%- icon('lock', 'w-5 h-5') %></span>
+    </div>
+    <p class="mt-6 text-lg font-bold text-slate-900 dark:text-white">Yana <span class="text-gradient"><%= m.threshold - m.total_mastery %>%</span> kerak</p>
+    <p class="mt-1 text-sm text-slate-500">Chegara: <%= m.threshold %>%</p>
+  </section>
+  <section class="reveal card card-pad">
+    <h2 class="mb-5 font-bold text-slate-900 dark:text-white">Natijani qanday oshirish mumkin?</h2>
+    <div class="space-y-4">
+      <% [
+        ['Oraliq nazorat', m.oraliq_ball, "Kurslardagi darslarni tugating (eng yuqori modul hisobga olinadi)", '/learn', 'layers', 'from-sky-500 to-indigo-500'],
+        ['Joriy nazorat', m.joriy_ball, 'Amaliy topshiriqlarni bajaring va yuqori baho oling', '/practical', 'clipboard', 'from-emerald-500 to-teal-500'],
+        ['Yakuniy nazorat', m.yakuniy_ball, "Test markazida imtihonlar topshiring (ulushi " + m.final_weight + "%)", '/quiz', 'quiz', 'from-violet-500 to-fuchsia-500']
+      ].forEach(function (r) { %>
+      <a href="<%= r[3] %>" class="group flex items-center gap-4 rounded-2xl p-4 ring-1 ring-slate-100 transition hover:bg-slate-50 hover:ring-brand-200 dark:ring-slate-800 dark:hover:bg-slate-800/50">
+        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br <%= r[5] %> text-white"><%- icon(r[4], 'w-6 h-6') %></span>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center justify-between"><p class="font-bold text-slate-900 dark:text-white"><%= r[0] %></p><p class="font-extrabold text-slate-900 dark:text-white"><%= r[1] %></p></div>
+          <div class="mt-2 progress"><span class="bg-gradient-to-r <%= r[5] %>" style="width:0" data-width="<%= r[1] %>"></span></div>
+          <p class="mt-1.5 text-xs text-slate-500"><%= r[2] %></p>
+        </div>
+        <%- icon('arrowRight', 'w-4 h-4 text-slate-300 transition group-hover:translate-x-1 group-hover:text-brand-500') %>
+      </a>
+      <% }) %>
+    </div>
+    <p class="mt-5 rounded-xl bg-slate-50 p-3 font-mono text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300">Umumiy = ((Oraliq + Joriy) / 2) × <%= 100 - m.final_weight %>% + Yakuniy × <%= m.final_weight %>%</p>
+  </section>
+</div>
+<%- include('partials/bottom') %>
+<% } %>

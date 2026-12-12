@@ -1,0 +1,10 @@
+<%- include('../partials/top') %>
+<div class="mx-auto mt-10 max-w-md">
+  <div class="reveal card flex flex-col items-center p-8 text-center" data-qr-result="<%= result.ok ? 'ok' : 'fail' %>">
+    <span class="flex h-20 w-20 items-center justify-center rounded-full <%= result.ok ? 'bg-emerald-500' : 'bg-rose-500' %> text-white shadow-lg"><%- icon(result.ok ? 'check' : 'x', 'w-10 h-10') %></span>
+    <h1 class="mt-5 text-xl font-extrabold text-slate-900 dark:text-white"><%= result.ok ? 'Davomat qayd etildi' : 'Qayd etilmadi' %></h1>
+    <p class="mt-2 text-sm text-slate-600 dark:text-slate-300"><%= result.msg %></p>
+    <a href="/attendance" class="btn btn-primary mt-6">Davomatim</a>
+  </div>
+</div>
+<%- include('../partials/bottom') %>

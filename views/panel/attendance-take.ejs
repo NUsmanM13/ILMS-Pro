@@ -1,0 +1,69 @@
+<%- include('../partials/top') %>
+<% var p = pairs[sess.pair - 1] || {}; var cnt = { present: 0, late: 0, absent: 0, excused: 0 }; students.forEach(function (s) { var m = marks.get(s.id); cnt[m ? m.status : 'present']++; }); %>
+<%- include('../partials/page-header', {
+  title: sess.discipline_name,
+  subtitle: sess.group_name + ' · ' + U.LESSON_TYPES[sess.lesson_type] + ' · ' + fmt.date(sess.date + ' 12:00:00') + ', ' + sess.pair + '-para' + (p.start ? ' (' + p.start + '–' + p.end + ')' : '') + (panel === 'admin' ? ' · ' + sess.teacher_name : ''),
+  iconName: 'checkCircle', crumbs: [{ label: 'Davomat', href: base + '/attendance' }, { label: 'Dars' }], actions: (canEdit && sess.date === U.today()) ? '<a href="' + base + '/attendance/' + sess.id + '/qr" class="btn btn-primary" data-qr-link>' + icon('qr', 'w-4 h-4') + ' QR-davomat</a>' : ''
+}) %>
+
+<% if (!canEdit) { %>
+<div class="mb-5 flex items-start gap-3 rounded-2xl bg-amber-50 p-4 text-sm text-amber-800 ring-1 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-200"><%- icon('lock', 'w-5 h-5 shrink-0') %> Tahrirlash muddati o'tgan — faqat ko'rish rejimi. O'zgartirish uchun administratorga murojaat qiling.</div>
+<% } else if (isNew) { %>
+<div class="mb-5 flex items-start gap-3 rounded-2xl bg-brand-50 p-4 text-sm text-brand-800 ring-1 ring-brand-100 dark:bg-brand-500/10 dark:text-brand-200"><%- icon('info', 'w-5 h-5 shrink-0') %> Barcha talabalar «Keldi» deb belgilangan. Faqat kelmagan yoki kechikkanlarni o'zgartiring va saqlang.</div>
+<% } %>
+
+<form method="post" action="<%= base %>/attendance/<%= sess.id %>" data-no-lock>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="mb-4 grid gap-4 lg:grid-cols-[1fr_auto]">
+    <div>
+      <label class="label" for="topic">Dars mavzusi</label>
+      <input id="topic" name="topic" value="<%= sess.topic %>" maxlength="255" class="input" placeholder="Masalan: Didaktik tamoyillar" <%= canEdit ? '' : 'disabled' %>>
+    </div>
+    <div class="flex items-end gap-2 text-xs">
+      <span class="rounded-lg bg-emerald-50 px-3 py-2 font-semibold text-emerald-700 dark:bg-emerald-500/10">Keldi: <b data-cnt="present"><%= cnt.present %></b></span>
+      <span class="rounded-lg bg-amber-50 px-3 py-2 font-semibold text-amber-700 dark:bg-amber-500/10">Kechikdi: <b data-cnt="late"><%= cnt.late %></b></span>
+      <span class="rounded-lg bg-rose-50 px-3 py-2 font-semibold text-rose-700 dark:bg-rose-500/10">NB: <b data-cnt="absent"><%= cnt.absent %></b></span>
+      <span class="rounded-lg bg-sky-50 px-3 py-2 font-semibold text-sky-700 dark:bg-sky-500/10">Sababli: <b data-cnt="excused"><%= cnt.excused %></b></span>
+    </div>
+  </div>
+
+  <div class="card overflow-hidden">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3 dark:border-slate-800">
+      <p class="text-sm font-bold text-slate-800 dark:text-slate-100"><%= students.length %> nafar talaba</p>
+      <% if (canEdit) { %><div class="flex gap-2"><button type="button" class="btn btn-sm btn-soft" data-att-all="present">Hammasi keldi</button><button type="button" class="btn btn-sm btn-ghost" data-att-all="absent">Hammasi NB</button></div><% } %>
+    </div>
+    <ul class="divide-y divide-slate-100 dark:divide-slate-800" data-att-list>
+      <% students.forEach(function (s, i) { var m = marks.get(s.id); var st = m ? m.status : 'present'; var a = attMap.get(s.id); %>
+      <li class="flex flex-wrap items-center gap-3 px-5 py-3">
+        <span class="w-6 text-right text-xs font-bold text-slate-400"><%= i + 1 %></span>
+        <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300"><%= fmt.initials(s.full_name || s.username) %></span>
+        <span class="min-w-0 flex-1">
+          <span class="block truncate text-sm font-semibold text-slate-800 dark:text-slate-100"><%= s.full_name || s.username %></span>
+          <span class="block text-xs text-slate-500"><%= s.student_code || '@' + s.username %><% if (a) { %> · qatnashish <b class="<%= a.risk ? 'text-rose-600' : '' %>"><%= a.percent %>%</b>, NB <%= a.absent %><% } %></span>
+        </span>
+        <div class="flex gap-1.5" role="radiogroup" aria-label="<%= s.full_name %>">
+          <% [['present', 'Keldi'], ['late', 'Kech'], ['absent', 'NB'], ['excused', 'Sababli']].forEach(function (o) { %>
+          <label>
+            <input type="radio" class="sr-only" name="s_<%= s.id %>" value="<%= o[0] %>" <%= st === o[0] ? 'checked' : '' %> <%= canEdit ? '' : 'disabled' %> data-att>
+            <span class="att-btn <%= o[0] %>"><%= o[1] %></span>
+          </label>
+          <% }) %>
+        </div>
+        <input name="n_<%= s.id %>" value="<%= m ? m.note : '' %>" maxlength="200" class="input w-full py-1.5 text-xs sm:w-40" placeholder="Izoh" <%= canEdit ? '' : 'disabled' %>>
+      </li>
+      <% }) %>
+    </ul>
+  </div>
+  <% if (canEdit) { %>
+  <div class="sticky bottom-4 mt-5 flex justify-end">
+    <button type="submit" class="btn btn-primary btn-lg shadow-lift"><%- icon('check', 'w-5 h-5') %> Davomatni saqlash</button>
+  </div>
+  <% } %>
+</form>
+<% if (canEdit && !isNew) { %>
+<form method="post" action="<%= base %>/attendance/<%= sess.id %>/delete" class="mt-4" data-confirm="Bu dars yozuvi va uning davomati o'chirilsinmi?">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <button type="submit" class="btn btn-sm btn-ghost text-rose-600"><%- icon('trash', 'w-3.5 h-3.5') %> Dars yozuvini o'chirish</button>
+</form>
+<% } %>
+<%- include('../partials/bottom') %>

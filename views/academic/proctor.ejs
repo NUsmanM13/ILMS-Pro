@@ -1,0 +1,34 @@
+<%- include('../partials/top') %>
+<%
+  var snaps = events.filter(function (e) { return e.kind === 'snapshot'; });
+  var other = events.filter(function (e) { return e.kind !== 'snapshot'; });
+  var LBL = { blur: 'Boshqa oynaga o\'tdi', fullscreen_exit: "To'liq ekrandan chiqdi", copy: 'Nusxalashga urindi', paste: "Qo'yishga urindi", contextmenu: 'Kontekst menyu', camera_denied: 'Kamera ruxsat berilmadi', camera_ok: 'Kamera yoqildi', devtools: 'Dasturchi vositalari', start: 'Boshladi' };
+  var counts = {}; other.forEach(function (e) { counts[e.kind] = (counts[e.kind] || 0) + 1; });
+%>
+<%- include('../partials/page-header', { title: 'Proktoring hisoboti', subtitle: s.student_name + ' · ' + (s.group_name || '') + ' · ' + s.subject_name, iconName: 'camera', crumbs: [{ label: 'Imtihon natijalari', href: base + '/r/exam_sessions' }, { label: 'Proktoring' }], actions: '' }) %>
+<div class="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+  <div class="card p-5"><p class="text-xs font-semibold text-slate-500 uppercase">Natija</p><p class="mt-1 text-2xl font-extrabold"><%= s.is_finished ? s.score + '%' : 'Davom etmoqda' %></p></div>
+  <div class="card p-5"><p class="text-xs font-semibold text-slate-500 uppercase">Oynadan chiqish</p><p class="mt-1 text-2xl font-extrabold <%= s.focus_lost > 2 ? 'text-rose-600' : '' %>"><%= s.focus_lost %></p></div>
+  <div class="card p-5"><p class="text-xs font-semibold text-slate-500 uppercase">Kamera suratlari</p><p class="mt-1 text-2xl font-extrabold"><%= snaps.length %></p></div>
+  <div class="card p-5"><p class="text-xs font-semibold text-slate-500 uppercase">Shubhali harakatlar</p><p class="mt-1 text-2xl font-extrabold <%= other.length ? 'text-amber-600' : 'text-emerald-600' %>"><%= other.length %></p></div>
+</div>
+<% if (!s.proctoring) { %><p class="mb-4 rounded-xl bg-slate-50 p-3 text-sm text-slate-600 dark:bg-slate-800">Bu test bankida proktoring yoqilmagan — faqat oynadan chiqishlar hisoblangan.</p><% } %>
+<div class="grid gap-6 lg:grid-cols-[1fr_20rem]">
+  <section class="reveal card card-pad">
+    <h2 class="mb-4 font-bold text-slate-900 dark:text-white">Kamera suratlari</h2>
+    <% if (!snaps.length) { %><p class="text-sm text-slate-500">Suratlar yo'q<%= counts.camera_denied ? ' — talaba kameraga ruxsat bermagan' : '' %>.</p><% } %>
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+      <% snaps.forEach(function (e) { %>
+      <figure class="overflow-hidden rounded-xl ring-1 ring-slate-200 dark:ring-slate-700"><img src="<%= base %>/proctor-file/<%= e.id %>" alt="Surat" loading="lazy" class="aspect-[4/3] w-full bg-slate-900 object-cover"><figcaption class="px-2 py-1 text-[11px] text-slate-500"><%= fmt.dateTime(e.created_at) %></figcaption></figure>
+      <% }) %>
+    </div>
+  </section>
+  <aside class="reveal card card-pad h-fit">
+    <h2 class="mb-3 font-bold text-slate-900 dark:text-white">Hodisalar</h2>
+    <% if (!other.length) { %><p class="text-sm text-emerald-600">Qoidabuzarlik qayd etilmagan ✓</p><% } %>
+    <ul class="space-y-2 text-sm">
+      <% other.forEach(function (e) { %><li class="flex justify-between gap-2"><span class="<%= e.kind === 'camera_denied' || e.kind === 'paste' ? 'font-semibold text-rose-600' : '' %>"><%= LBL[e.kind] || e.kind %></span><span class="text-xs text-slate-400"><%= fmt.dateTime(e.created_at).split(', ').pop() %></span></li><% }) %>
+    </ul>
+  </aside>
+</div>
+<%- include('../partials/bottom') %>

@@ -1,0 +1,46 @@
+<%- include('../partials/top') %>
+<%- include('../partials/page-header', { title: 'Sozlamalar', subtitle: "Universitet, baholash, davomat va platforma parametrlari", iconName: 'settings', crumbs: [{ label: 'Boshqaruv', href: '/admin' }, { label: 'Sozlamalar' }], actions: '' }) %>
+<div class="grid gap-6 lg:grid-cols-3">
+  <form method="post" action="/admin/settings" class="reveal card card-pad space-y-5 lg:col-span-2">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <% fields.forEach(function (f) { %>
+      <% if (f.section) { %>
+        <h2 class="border-b border-slate-100 pt-3 pb-2 text-sm font-bold tracking-wide text-brand-700 uppercase first:pt-0 dark:border-slate-800 dark:text-brand-300"><%= f.section %></h2>
+      <% } else if (f.type === 'bool') { %>
+      <label class="flex items-center justify-between gap-4 rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-100 dark:bg-slate-800/50 dark:ring-slate-700">
+        <span class="text-sm font-semibold text-slate-700 dark:text-slate-200"><%= f.label %></span>
+        <input type="hidden" name="<%= f.key %>" value="0">
+        <input type="checkbox" name="<%= f.key %>" value="1" class="checkbox h-5 w-5" <%= values[f.key] === '1' ? 'checked' : '' %>>
+      </label>
+      <% } else if (f.type === 'select') { %>
+      <div>
+        <label class="label" for="s_<%= f.key %>"><%= f.label %></label>
+        <select id="s_<%= f.key %>" name="<%= f.key %>" class="input"><% f.options.forEach(function (o) { %><option value="<%= o[0] %>" <%= values[f.key] === o[0] ? 'selected' : '' %>><%= o[1] %></option><% }) %></select>
+      </div>
+      <% } else if (f.type === 'float') { %>
+      <div>
+        <label class="label" for="s_<%= f.key %>"><%= f.label %></label>
+        <input id="s_<%= f.key %>" name="<%= f.key %>" type="number" step="<%= f.step %>" min="<%= f.min %>" max="<%= f.max %>" value="<%= values[f.key] %>" required class="input">
+        <% if (f.help) { %><p class="help"><%= f.help %></p><% } %>
+      </div>
+      <% } else { %>
+      <div>
+        <label class="label" for="s_<%= f.key %>"><%= f.label %></label>
+        <input id="s_<%= f.key %>" name="<%= f.key %>" type="<%= f.type === 'number' ? 'number' : 'text' %>" value="<%= values[f.key] %>" <%- f.type === 'number' ? 'min="' + f.min + '" max="' + f.max + '"' : 'maxlength="300"' %> required class="input">
+        <% if (f.help) { %><p class="help"><%= f.help %></p><% } %>
+      </div>
+      <% } %>
+    <% }) %>
+    <div class="flex justify-end border-t border-slate-100 pt-5 dark:border-slate-800"><button type="submit" class="btn btn-primary"><%- icon('check', 'w-4 h-4') %> Saqlash</button></div>
+  </form>
+  <aside class="reveal card card-pad h-fit text-sm text-slate-600 dark:text-slate-300">
+    <h2 class="mb-3 font-bold text-slate-900 dark:text-white">Tizim ma'lumotlari</h2>
+    <dl class="space-y-2">
+      <div class="flex justify-between"><dt class="text-slate-500">SQLite drayveri</dt><dd class="font-mono text-xs"><%= dbDriver %></dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">Node.js</dt><dd class="font-mono text-xs"><%= process.version %></dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">Versiya</dt><dd class="font-mono text-xs"><%= assetVersion %></dd></div>
+    </dl>
+    <p class="mt-4 rounded-xl bg-slate-50 p-3 text-xs dark:bg-slate-800">Baho shkalasi: 86–100 — «a'lo» (5), 71–85 — «yaxshi» (4), 55–70 — «qoniqarli» (3), 0–54 — «qoniqarsiz» (2).</p>
+  </aside>
+</div>
+<%- include('../partials/bottom') %>

@@ -1,0 +1,20 @@
+<%- include('../partials/top', { bare: true, hideChat: true }) %>
+<%- include('_layout-top') %>
+      <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">Parolni tiklash</h1>
+      <% if (sent) { %>
+        <div class="mt-6 rounded-2xl bg-emerald-50 p-5 text-sm text-emerald-800 ring-1 ring-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-200">
+          <p class="font-bold">So'rovingiz qabul qilindi.</p>
+          <p class="mt-1">Agar bunday login mavjud bo'lsa, administrator vaqtinchalik parol beradi. Uni dekanat yoki o'quv bo'limidan oling. Birinchi kirishda parolni almashtirishingiz kerak bo'ladi.</p>
+        </div>
+        <a href="/login" class="btn btn-primary btn-lg mt-6 w-full"><%- icon('arrowLeft', 'w-5 h-5') %> Kirish sahifasiga</a>
+      <% } else { %>
+        <p class="mt-2 text-sm text-slate-500">Loginingizni kiriting — administratorga so'rov yuboriladi.</p>
+        <form method="post" action="/forgot" class="mt-8 space-y-5">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div><label class="label" for="username">Login</label><input id="username" name="username" required maxlength="150" class="input" autocomplete="username"></div>
+          <div><label class="label" for="note">Izoh <span class="font-normal text-slate-400">(guruh, telefon — ixtiyoriy)</span></label><textarea id="note" name="note" rows="2" maxlength="500" class="input" placeholder="Masalan: PP-21 guruhi, +998 90 ..."></textarea></div>
+          <button type="submit" class="btn btn-primary btn-lg w-full"><%- icon('send', 'w-5 h-5') %> So'rov yuborish</button>
+        </form>
+        <p class="mt-6 text-center text-sm text-slate-500"><a href="/login" class="font-semibold text-brand-600 hover:underline">Kirish sahifasiga qaytish</a></p>
+      <% } %>
+<%- include('_layout-bottom') %>

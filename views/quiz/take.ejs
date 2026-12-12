@@ -1,0 +1,69 @@
+<%- include('../partials/top', { bare: true, hideChat: true }) %>
+<%- include('../partials/gov-strip') %>
+<% var KEYS = ['A', 'B', 'C', 'D']; var pct = Math.round((cur.answered / cur.total) * 100); %>
+<div class="relative min-h-screen overflow-hidden bg-slate-50 dark:bg-slate-950">
+  <div class="pointer-events-none absolute -top-40 -right-40 h-96 w-96 rounded-full bg-brand-400/20 blur-3xl animate-float-slow"></div>
+  <div class="pointer-events-none absolute -bottom-40 -left-40 h-96 w-96 rounded-full bg-fuchsia-400/15 blur-3xl animate-float"></div>
+
+  <header class="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-950/80">
+    <div class="mx-auto flex h-16 max-w-4xl items-center gap-4 px-4">
+      <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 to-sky-500 text-white"><%- icon(TYPES[s.exam_type].icon, 'w-5 h-5') %></span>
+      <div class="min-w-0 flex-1">
+        <p class="truncate text-sm font-bold text-slate-900 dark:text-white"><%= s.subject_name %></p>
+        <p class="text-xs text-slate-500"><%= TYPES[s.exam_type].name %></p>
+      </div>
+      <% if (remaining !== null) { %>
+      <div class="flex items-center gap-2 rounded-xl bg-slate-100 px-3 py-2 font-mono text-sm font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-200" data-exam-timer="<%= remaining %>" data-total="<%= s.time_limit_min * 60 %>">
+        <%- icon('clock', 'w-4 h-4') %><span data-timer-text>--:--</span>
+      </div>
+      <% } %>
+      <form id="exam-finish" method="post" action="/quiz/session/<%= s.id %>/finish" data-confirm="Imtihonni hozir yakunlaysizmi? Javob berilmagan savollar xato hisoblanadi.">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit" class="btn btn-sm btn-secondary"><%- icon('flag', 'w-3.5 h-3.5') %><span class="hidden sm:inline">Yakunlash</span></button>
+      </form>
+    </div>
+    <div class="h-1 bg-slate-100 dark:bg-slate-800">
+      <span class="block h-full bg-gradient-to-r from-brand-600 to-sky-500 transition-all duration-700" style="width:<%= pct %>%"></span>
+    </div>
+  </header>
+
+  <main id="main" class="relative mx-auto max-w-3xl px-4 py-10" data-exam-session="<%= s.id %>" <% if (proctor.proctoring) { %>data-proctor="1" data-snap="<%= proctor.snapshot_sec || 60 %>"<% } %>>
+    <% if (proctor.proctoring) { %>
+    <div class="mb-4 flex items-start gap-3 rounded-2xl bg-sky-50 p-3 text-xs text-sky-800 ring-1 ring-sky-100 dark:bg-sky-500/10 dark:text-sky-200" data-proctor-note>
+      <%- icon('camera', 'w-4 h-4 shrink-0') %>
+      <span>Proktoring yoqilgan: kamera orqali vaqti-vaqti bilan surat olinadi, boshqa oynaga o'tish, nusxalash va qo'yish qayd etiladi. Ma'lumotlar faqat o'qituvchiga ko'rinadi.</span>
+    </div>
+    <div class="fixed right-4 bottom-4 z-40 hidden overflow-hidden rounded-xl shadow-lift ring-2 ring-white" data-proctor-cam><video autoplay muted playsinline class="h-24 w-32 bg-slate-900 object-cover"></video></div>
+    <% } %>
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3 animate-fade-up">
+      <p class="text-sm font-semibold text-slate-500"><span class="text-2xl font-extrabold text-slate-900 dark:text-white"><%= cur.position %></span> / <%= cur.total %>-savol</p>
+      <div class="flex gap-2">
+        <% if (s.exam_type === 'adaptive') { %>
+          <span class="badge <%= q.level === 5 ? 'badge-amber' : q.level === 4 ? 'badge-violet' : 'badge-sky' %>"><%- icon('zap', 'w-3 h-3') %> <%= q.level %>-daraja</span>
+        <% } %>
+        <% if (s.exam_type === 'coefficient') { %><span class="badge badge-violet">× <%= q.coefficient %> ball</span><% } %>
+      </div>
+    </div>
+
+    <form method="post" action="/quiz/session/<%= s.id %>/answer" class="card p-6 shadow-lift animate-scale-in sm:p-10" data-exam-form data-no-lock>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="position" value="<%= cur.position %>">
+      <h1 class="text-xl leading-relaxed font-bold text-slate-900 sm:text-2xl dark:text-white"><%= q.text %></h1>
+      <div class="mt-8 grid gap-3">
+        <% q.options.forEach(function (o, i) { %>
+        <label class="option animate-fade-up" style="animation-delay:<%= 80 + i * 60 %>ms">
+          <input type="radio" name="option" value="<%= i + 1 %>" class="sr-only" required>
+          <span class="opt-key"><%= KEYS[i] %></span>
+          <span class="flex-1 text-[15px] text-slate-700 dark:text-slate-200"><%= o %></span>
+        </label>
+        <% }) %>
+      </div>
+      <div class="mt-8 flex flex-col-reverse gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
+        <p class="hidden text-xs text-slate-400 sm:block"><kbd class="rounded bg-slate-100 px-1.5 py-0.5 dark:bg-slate-800">1–4</kbd> tanlash · <kbd class="rounded bg-slate-100 px-1.5 py-0.5 dark:bg-slate-800">Enter</kbd> yuborish</p>
+        <button type="submit" class="btn btn-gradient btn-lg" data-exam-submit disabled><%= cur.position >= cur.total ? 'Yakunlash' : 'Keyingi savol' %> <%- icon('arrowRight', 'w-5 h-5') %></button>
+      </div>
+    </form>
+    <p class="mt-6 text-center text-xs text-slate-400">Javob berilgan: <%= cur.answered %> · Qolgan: <%= cur.total - cur.answered %></p>
+  </main>
+</div>
+<%- include('../partials/bottom', { bare: true, hideChat: true }) %>

@@ -1,0 +1,26 @@
+<%# Ommaviy sahifalar uchun yagona sarlavha (davlat veb-platformalari uslubi): vazirlik qatori + logotip + navigatsiya %>
+<%- include('gov-strip', { stripWide: false }) %>
+<header class="no-print sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-950/90" data-home-header>
+  <div class="flag-stripe h-1"></div>
+  <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+    <a href="/" class="flex min-w-0 items-center gap-3">
+      <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-700 text-white shadow-soft ring-1 ring-brand-900/10"><%- icon('grad', 'w-6 h-6') %></span>
+      <span class="min-w-0 leading-tight">
+        <span class="block text-lg font-extrabold tracking-tight text-slate-900 dark:text-white" translate="no"><%= siteName %></span>
+        <span class="block truncate text-[11px] text-slate-500 sm:text-xs"><%= universityName %> · Intellektual o'qitish tizimi</span>
+      </span>
+    </a>
+    <nav class="flex items-center gap-1" aria-label="Asosiy menyu">
+      <a href="/" class="hidden rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 md:block dark:text-slate-200 dark:hover:bg-slate-800 <%= (locals.currentPath || '') === '/' ? 'text-brand-700 dark:text-brand-300' : '' %>">Bosh sahifa</a>
+      <a href="/#yollar" class="hidden rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 lg:block dark:text-slate-200 dark:hover:bg-slate-800">O'qitish yo'llari</a>
+      <a href="/verify" class="hidden rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 md:block dark:text-slate-200 dark:hover:bg-slate-800 <%= (locals.currentPath || '').indexOf('/verify') === 0 ? 'text-brand-700 dark:text-brand-300' : '' %>">Sertifikat tekshirish</a>
+      <%- include('lang-switch') %>
+      <button type="button" class="btn-icon btn-ghost" data-theme-toggle aria-label="Mavzu"><span class="dark:hidden"><%- icon('moon') %></span><span class="hidden dark:inline"><%- icon('sun') %></span></button>
+      <% if (locals.user) { %>
+      <a href="<%= panelHome %>" class="btn btn-primary"><%- icon('dashboard', 'w-4 h-4') %> <span class="hidden sm:inline">Kabinet</span></a>
+      <% } else if ((locals.currentPath || '') !== '/login') { %>
+      <a href="/login" class="btn btn-primary"><%- icon('login', 'w-4 h-4') %> <span class="hidden sm:inline">Kirish</span></a>
+      <% } %>
+    </nav>
+  </div>
+</header>

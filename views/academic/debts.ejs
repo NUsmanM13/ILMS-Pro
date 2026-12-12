@@ -1,0 +1,37 @@
+<%- include('../partials/top') %>
+<%- include('../partials/page-header', { title: 'Akademik qarzdorlar', subtitle: "Tugagan yoki qaydnomasi yopilgan semestrlarda 55 balldan past yoki yakuniy nazoratga kirmagan natijalar. Muvaffaqiyatli qayta topshirilganlar ro'yxatdan chiqadi.", iconName: 'alert', crumbs: [{ label: 'Boshqaruv', href: '/admin' }, { label: 'Akademik qarzlar' }], actions: '<a href="/admin/debts' + qs(query, { format: 'xlsx' }) + '" class="btn btn-secondary">' + icon('download', 'w-4 h-4') + ' Excel</a><a href="/admin/retakes" class="btn btn-secondary">' + icon('repeat', 'w-4 h-4') + ' Qayta topshirishlar</a>' }) %>
+
+<form method="get" class="mb-5 flex flex-col gap-3 sm:flex-row">
+  <select name="semester" class="input sm:w-80" data-autosubmit><option value="">Barcha semestrlar</option><% semesters.forEach(function (s) { %><option value="<%= s.id %>" <%= s.id === semesterId ? 'selected' : '' %>><%= s.name %></option><% }) %></select>
+  <select name="group" class="input sm:w-48" data-autosubmit><option value="">Barcha guruhlar</option><% groups.forEach(function (g) { %><option value="<%= g.id %>" <%= g.id === groupId ? 'selected' : '' %>><%= g.name %></option><% }) %></select>
+</form>
+
+<form method="post" action="/admin/debts/schedule">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="card overflow-hidden">
+    <div class="overflow-x-auto"><table class="table min-w-[60rem]">
+      <thead><tr><th class="w-8"><input type="checkbox" class="checkbox" data-check-all="key" aria-label="Barchasini tanlash"></th><th>Talaba</th><th>Semestr / fan</th><th>Ball</th><th>Sabab</th><th>Urinishlar</th><th>Qabul qiluvchi</th></tr></thead>
+      <tbody>
+        <% if (!items.length) { %><tr><td colspan="7" class="py-10 text-center text-emerald-600">Akademik qarzdorlar yo'q ✓</td></tr><% } %>
+        <% items.forEach(function (d) { var key = d.semester_id + '-' + d.discipline_id + '-' + d.student_id; %>
+        <tr>
+          <td><% if (!d.pending) { %><input type="checkbox" name="key" value="<%= key %>" class="checkbox" data-check-row aria-label="Tanlash"><% } %></td>
+          <td><a href="/admin/transcript/<%= d.student_id %>" class="font-semibold text-slate-800 hover:text-brand-600 dark:text-slate-100"><%= d.student_name %></a><p class="text-xs text-slate-500"><%= d.group_name %> · <%= d.student_code %></p></td>
+          <td><p class="font-medium"><%= d.discipline_name %></p><p class="text-xs text-slate-500"><%= d.semester_name %> · <%= d.credits %> kredit</p></td>
+          <td class="font-bold text-rose-600"><%= d.total !== null ? d.total : '—' %></td>
+          <td><span class="badge badge-red"><%= d.reason %></span></td>
+          <td><%= d.attempts.length %><% if (d.pending) { %> <span class="badge badge-amber">Belgilangan: <%= d.pending.exam_date %></span><% } %></td>
+          <td><% if (!d.pending) { %><select name="teacher_<%= key %>" class="input py-1.5 text-sm"><% teachers.forEach(function (t) { %><option value="<%= t.id %>" <%= t.id === d.default_teacher ? 'selected' : '' %>><%= t.name %></option><% }) %></select><% } %></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table></div>
+  </div>
+  <% if (items.some(function (d) { return !d.pending; })) { %>
+  <div class="sticky bottom-4 mt-5 flex flex-wrap items-end justify-end gap-3 rounded-2xl bg-white/90 p-3 shadow-lift ring-1 ring-slate-200 backdrop-blur dark:bg-slate-900/90 dark:ring-slate-700">
+    <div><label class="label" for="exam_date">Qayta topshirish sanasi</label><input id="exam_date" type="date" name="exam_date" min="<%= today %>" required class="input"></div>
+    <button type="submit" class="btn btn-primary"><%- icon('repeat', 'w-4 h-4') %> Tanlanganlarga belgilash</button>
+  </div>
+  <% } %>
+</form>
+<%- include('../partials/bottom') %>

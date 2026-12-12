@@ -1,0 +1,12 @@
+<div class="relative" data-dropdown translate="no">
+  <button type="button" class="flex h-10 items-center gap-1.5 rounded-xl px-2.5 text-xs font-bold text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 <%= locals.lsDark ? 'text-white hover:bg-white/15' : '' %>" data-dropdown-toggle aria-label="Til / Язык / Language">
+    <%- icon('globe', 'w-4 h-4') %> <%= LANGS[lang].short %>
+  </button>
+  <div data-dropdown-menu class="absolute right-0 z-50 mt-2 hidden w-44 origin-top-right animate-scale-in card p-1.5">
+    <% Object.values(LANGS).forEach(function (L) { %>
+    <a href="/lang/<%= L.code %>?next=<%= encodeURIComponent(currentPath + (Object.keys(query).length ? qs(query) : '')) %>" lang="<%= L.html %>" class="flex items-center justify-between rounded-lg px-3 py-2 text-sm <%= L.code === lang ? 'bg-brand-50 font-semibold text-brand-700 dark:bg-brand-500/10 dark:text-brand-300' : 'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800' %>">
+      <span><%= L.name %></span><span class="text-[10px] font-bold text-slate-400"><%= L.short %></span>
+    </a>
+    <% }) %>
+  </div>
+</div>

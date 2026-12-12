@@ -1,0 +1,68 @@
+<%#
+  O'quv element bloklarini chizish. Kirish: blocks (massiv).
+  Fayllar /files/:id?inline=1 orqali beriladi; video — YouTube/Vimeo havolasi yoki yuklangan mp4.
+%>
+<%
+  var NOTE = {
+    info: ['bg-sky-50 ring-sky-100 text-sky-900 dark:bg-sky-500/10 dark:ring-sky-500/20 dark:text-sky-100', 'info', "Ma'lumot"],
+    tip: ['bg-emerald-50 ring-emerald-100 text-emerald-900 dark:bg-emerald-500/10 dark:ring-emerald-500/20 dark:text-emerald-100', 'sparkles', 'Maslahat'],
+    warning: ['bg-amber-50 ring-amber-100 text-amber-900 dark:bg-amber-500/10 dark:ring-amber-500/20 dark:text-amber-100', 'alert', 'Diqqat'],
+    definition: ['bg-violet-50 ring-violet-100 text-violet-900 dark:bg-violet-500/10 dark:ring-violet-500/20 dark:text-violet-100', 'book', "Ta'rif"]
+  };
+  var src = function (b) { return b.file_id ? '/files/' + b.file_id + '?inline=1' : b.url; };
+%>
+<div class="blocks space-y-5 text-[15px] leading-7 text-slate-700 dark:text-slate-200" data-blocks>
+<% blocks.forEach(function (b) { %>
+  <% if (b.type === 'heading') { %>
+    <% if (b.level === 2) { %><h2 class="pt-2 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white"><%= b.text %></h2><% } else { %><h3 class="pt-2 text-lg font-bold text-slate-900 dark:text-white"><%= b.text %></h3><% } %>
+  <% } else if (b.type === 'paragraph') { %>
+    <p><%- md(b.text) %></p>
+  <% } else if (b.type === 'list') { %>
+    <% if (b.ordered) { %><ol class="list-decimal space-y-1.5 pl-6"><% } else { %><ul class="list-disc space-y-1.5 pl-6 marker:text-brand-500"><% } %>
+      <% b.items.forEach(function (it) { %><li><%- md(it) %></li><% }) %>
+    <% if (b.ordered) { %></ol><% } else { %></ul><% } %>
+  <% } else if (b.type === 'note') { var n = NOTE[b.variant] || NOTE.info; %>
+    <aside class="flex gap-3 rounded-2xl p-4 ring-1 <%= n[0] %>">
+      <%- icon(n[1], 'w-5 h-5 mt-0.5 shrink-0') %>
+      <div class="min-w-0"><p class="font-bold"><%= b.title || n[2] %></p><p class="mt-1 text-sm leading-6"><%- md(b.text) %></p></div>
+    </aside>
+  <% } else if (b.type === 'quote') { %>
+    <blockquote class="border-l-4 border-brand-400 bg-slate-50 py-3 pr-4 pl-5 italic dark:bg-slate-800/50"><%- md(b.text) %><% if (b.author) { %><footer class="mt-2 text-sm font-semibold not-italic text-slate-500">— <%= b.author %></footer><% } %></blockquote>
+  <% } else if (b.type === 'image' && src(b)) { %>
+    <figure><img src="<%= src(b) %>" alt="<%= b.caption || '' %>" loading="lazy" class="mx-auto max-h-[32rem] rounded-2xl ring-1 ring-slate-200 dark:ring-slate-700"><% if (b.caption) { %><figcaption class="mt-2 text-center text-sm text-slate-500"><%= b.caption %></figcaption><% } %></figure>
+  <% } else if (b.type === 'video' && (b.file_id || b.url)) { var emb = b.url ? embedUrl(b.url) : null; %>
+    <figure>
+      <div class="relative aspect-video overflow-hidden rounded-2xl bg-slate-900 ring-1 ring-slate-200 dark:ring-slate-700">
+        <% if (emb) { %><iframe src="<%= emb %>" title="<%= b.caption || 'Video' %>" class="absolute inset-0 h-full w-full" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        <% } else { %><video src="<%= src(b) %>" controls preload="metadata" class="absolute inset-0 h-full w-full"></video><% } %>
+      </div>
+      <% if (b.caption) { %><figcaption class="mt-2 text-center text-sm text-slate-500"><%= b.caption %></figcaption><% } %>
+    </figure>
+  <% } else if (b.type === 'audio' && src(b)) { %>
+    <figure class="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/50"><audio src="<%= src(b) %>" controls preload="none" class="w-full"></audio><% if (b.caption) { %><figcaption class="mt-2 text-sm text-slate-500"><%= b.caption %></figcaption><% } %></figure>
+  <% } else if (b.type === 'file' && b.file_id) { %>
+    <a href="/files/<%= b.file_id %>" class="flex items-center gap-3 rounded-2xl bg-white p-4 ring-1 ring-slate-200 transition hover:ring-brand-300 dark:bg-slate-900 dark:ring-slate-700"><span class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/10"><%- icon('download', 'w-5 h-5') %></span><span class="font-semibold"><%= b.name || 'Fayl' %></span></a>
+  <% } else if (b.type === 'table' && b.rows.length) { %>
+    <div class="overflow-x-auto rounded-2xl ring-1 ring-slate-200 dark:ring-slate-700"><table class="w-full text-sm">
+      <% b.rows.forEach(function (r, ri) { var th = b.header && ri === 0; %><tr class="<%= th ? 'bg-slate-50 font-semibold dark:bg-slate-800' : 'border-t border-slate-100 dark:border-slate-800' %>"><% r.forEach(function (c) { %><<%= th ? 'th' : 'td' %> class="px-3 py-2 text-left align-top"><%- md(c) %></<%= th ? 'th' : 'td' %>><% }) %></tr><% }) %>
+    </table></div>
+  <% } else if (b.type === 'code') { %>
+    <pre class="overflow-x-auto rounded-2xl bg-slate-900 p-4 text-[13px] leading-6 text-slate-100" translate="no"><% if (b.lang) { %><span class="mb-2 block text-[11px] tracking-wider text-slate-400 uppercase"><%= b.lang %></span><% } %><code class="font-mono"><%= b.code %></code></pre>
+  <% } else if (b.type === 'formula') { %>
+    <div class="overflow-x-auto rounded-2xl bg-slate-50 px-5 py-4 text-center font-mono text-base text-slate-800 dark:bg-slate-800/50 dark:text-slate-100" translate="no"><%= b.text %></div>
+  <% } else if (b.type === 'accordion') { %>
+    <div class="divide-y divide-slate-100 overflow-hidden rounded-2xl ring-1 ring-slate-200 dark:divide-slate-800 dark:ring-slate-700">
+      <% b.items.forEach(function (it) { %><details class="group bg-white dark:bg-slate-900"><summary class="flex cursor-pointer items-center justify-between gap-3 px-4 py-3 font-semibold text-slate-800 dark:text-slate-100"><span><%= it.title %></span><span class="text-slate-400 transition group-open:rotate-180"><%- icon('chevronDown', 'w-4 h-4') %></span></summary><div class="px-4 pb-4 text-sm leading-6"><%- md(it.text) %></div></details><% }) %>
+    </div>
+  <% } else if (b.type === 'task') { %>
+    <section class="rounded-2xl border-2 border-dashed border-brand-200 bg-brand-50/40 p-5 dark:border-brand-500/30 dark:bg-brand-500/5">
+      <p class="mb-2 flex items-center gap-2 font-bold text-brand-800 dark:text-brand-200"><%- icon('clipboard', 'w-5 h-5') %> <%= b.title || 'Topshiriq' %></p>
+      <ol class="list-decimal space-y-1.5 pl-6 text-sm"><% b.items.forEach(function (it) { %><li><%- md(it) %></li><% }) %></ol>
+    </section>
+  <% } else if (b.type === 'link') { %>
+    <a href="<%= b.url %>" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 font-semibold text-brand-600 hover:underline"><%- icon('link', 'w-4 h-4') %> <%= b.text || b.url %></a>
+  <% } else if (b.type === 'divider') { %>
+    <hr class="border-slate-200 dark:border-slate-700">
+  <% } %>
+<% }) %>
+</div>

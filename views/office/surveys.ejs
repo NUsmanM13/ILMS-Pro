@@ -1,0 +1,31 @@
+<%- include('../partials/top') %>
+<%- include('../partials/page-header', { title: "So'rovnomalar", subtitle: "Anonim so'rovnomalar: «O'qituvchi talaba nigohida», ta'lim sifati, xizmatlar. Natijalar o'qituvchi KPI ga ta'sir qiladi.", iconName: 'poll', crumbs: [{ label: 'Boshqaruv', href: '/admin' }, { label: "So'rovnomalar" }], actions: '' }) %>
+<div class="grid gap-6 lg:grid-cols-[1fr_24rem]">
+  <section class="space-y-3">
+    <% rows.forEach(function (s) { %>
+    <a href="/admin/surveys/<%= s.id %>" class="reveal card card-hover flex flex-wrap items-center gap-4 p-5">
+      <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/10"><%- icon('poll', 'w-5 h-5') %></span>
+      <span class="min-w-0 flex-1"><span class="block font-bold text-slate-900 dark:text-white"><%= s.title %></span><span class="block text-xs text-slate-500"><%= s.audience === 'student' ? 'Talabalar' : s.audience === 'teacher' ? "O'qituvchilar" : 'Barcha' %><%= s.teacher_name ? ' · ' + s.teacher_name : '' %> · <%= s.nq %> savol</span></span>
+      <span class="badge <%= s.is_active ? 'badge-green' : 'badge-slate' %>"><%= s.is_active ? 'Faol' : 'Yopiq' %></span>
+      <span class="font-mono text-sm font-bold"><%= s.n %> javob</span>
+    </a>
+    <% }) %>
+    <% if (!rows.length) { %><%- include('../partials/empty', { emptyIcon: 'poll', emptyTitle: "So'rovnomalar yo'q", emptyText: '', emptyAction: '' }) %><% } %>
+  </section>
+  <form method="post" action="/admin/surveys" class="reveal card card-pad space-y-3 self-start">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <h2 class="font-bold text-slate-900 dark:text-white">Yangi so'rovnoma</h2>
+    <div><label class="label" for="s_t">Sarlavha *</label><input id="s_t" name="title" class="input" required maxlength="300"></div>
+    <div><label class="label" for="s_d">Tavsif</label><textarea id="s_d" name="description" rows="2" class="input"></textarea></div>
+    <div class="grid grid-cols-2 gap-2">
+      <div><label class="label" for="s_a">Kimlar uchun</label><select id="s_a" name="audience" class="input"><option value="student">Talabalar</option><option value="teacher">O'qituvchilar</option><option value="all">Barcha</option></select></div>
+      <div><label class="label" for="s_c">Yopilish</label><input id="s_c" type="date" name="closes_at" class="input"></div>
+    </div>
+    <div><label class="label" for="s_tc">Baholanadigan o'qituvchi (KPI uchun)</label><select id="s_tc" name="teacher_id" class="input"><option value="">—</option><% teachers.forEach(function (t) { %><option value="<%= t.id %>"><%= t.name %></option><% }) %></select></div>
+    <div><label class="label" for="s_q">Savollar *</label><textarea id="s_q" name="questions" rows="6" class="input font-mono text-xs" required placeholder="scale|Dars tushunarli tushuntiriladi
+choice|Darsga qanchalik tayyorlanasiz?|Har doim;Ba'zan;Hech qachon
+text|Takliflaringiz"></textarea><p class="help">Har bir qatorda: <code>tur|savol|variantlar</code>. Turlar: scale (1–5), choice (variantlar ; bilan), text.</p></div>
+    <button class="btn btn-primary w-full" type="submit"><%- icon('plus', 'w-4 h-4') %> Yaratish</button>
+  </form>
+</div>
+<%- include('../partials/bottom') %>

@@ -1,0 +1,33 @@
+<%- include('../partials/top') %>
+<%- include('../partials/page-header', { title: 'Test tarixi', subtitle: 'Barcha tugallangan imtihonlaringiz va ularning tahlili.', iconName: 'clock', crumbs: [{ label: 'Test markazi', href: '/quiz' }, { label: 'Tarix' }], actions: '' }) %>
+<% if (!items.length) { %>
+  <%- include('../partials/empty', { emptyIcon: 'quiz', emptyTitle: "Hali imtihon topshirilmagan", emptyText: 'Test markazida birinchi imtihoningizni boshlang.', emptyAction: '<a href="/quiz" class="btn btn-primary">Test markazi</a>' }) %>
+<% } else { %>
+<div class="card overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="table">
+      <thead><tr><th>Fan</th><th>Turi</th><th>To'g'ri</th><th>Natija</th><th>Baho</th><th>Sana</th><th></th></tr></thead>
+      <tbody>
+      <% items.forEach(function (r) { %>
+        <tr>
+          <td class="font-semibold text-slate-800 dark:text-slate-100"><%= r.subject_name %></td>
+          <td><span class="badge badge-slate"><%= TYPES[r.exam_type].name %></span></td>
+          <td><%= r.correct_answers %>/<%= r.total_questions %></td>
+          <td>
+            <div class="flex items-center gap-2">
+              <div class="progress w-20"><span style="width:0" data-width="<%= Math.round(r.score) %>"></span></div>
+              <span class="font-bold <%= r.score >= 60 ? 'text-emerald-600' : 'text-rose-600' %>"><%= Math.round(r.score) %>%</span>
+            </div>
+          </td>
+          <td class="font-bold"><%= r.final_grade || '—' %></td>
+          <td class="whitespace-nowrap text-slate-500"><%= fmt.dateTime(r.finished_at) %></td>
+          <td class="text-right"><a href="/quiz/session/<%= r.id %>/result" class="btn btn-sm btn-ghost">Tahlil</a></td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/pagination', { pg: pg }) %>
+<% } %>
+<%- include('../partials/bottom') %>

@@ -1,0 +1,28 @@
+<%- include('../partials/top') %>
+<%- include('../partials/page-header', { title: 'Audit jurnali', subtitle: "Tizimdagi muhim harakatlar: kim, qachon, qayerdan. Yozuvlar 1 yil saqlanadi.", iconName: 'shield', crumbs: [{ label: 'Boshqaruv', href: '/admin' }, { label: 'Audit' }], actions: '' }) %>
+<form method="get" class="mb-5">
+  <select name="action" class="input sm:w-72" data-autosubmit>
+    <option value="">Barcha harakatlar</option>
+    <% Object.keys(LABELS).forEach(function (k) { %><option value="<%= k %>" <%= query.action === k ? 'selected' : '' %>><%= LABELS[k] %></option><% }) %>
+  </select>
+</form>
+<div class="card overflow-hidden">
+  <div class="overflow-x-auto"><table class="table">
+    <thead><tr><th>Vaqt</th><th>Foydalanuvchi</th><th>Harakat</th><th>Obyekt</th><th>Tafsilot</th><th>IP</th></tr></thead>
+    <tbody>
+      <% if (!items.length) { %><tr><td colspan="6" class="py-10 text-center text-slate-500">Yozuvlar yo'q.</td></tr><% } %>
+      <% items.forEach(function (a) { %>
+      <tr>
+        <td class="whitespace-nowrap text-slate-500"><%= fmt.dateTime(a.created_at) %></td>
+        <td><a href="?user=<%= a.user_id %>" class="font-semibold text-slate-800 hover:text-brand-600 dark:text-slate-100"><%= a.user_name || '—' %></a> <span class="text-xs text-slate-400"><%= a.role || '' %></span></td>
+        <td><span class="badge <%= a.action === 'delete' || a.action === 'login_failed' ? 'badge-red' : a.action === 'create' ? 'badge-green' : 'badge-brand' %>"><%= LABELS[a.action] || a.action %></span></td>
+        <td class="text-slate-600"><%= a.entity %><%= a.entity_id ? ' #' + a.entity_id : '' %></td>
+        <td class="max-w-xs truncate text-slate-500" title="<%= a.details %>"><%= a.details %></td>
+        <td class="font-mono text-xs text-slate-400"><%= a.ip %></td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table></div>
+</div>
+<%- include('../partials/pagination', { pg: pg }) %>
+<%- include('../partials/bottom') %>

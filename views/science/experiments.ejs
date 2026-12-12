@@ -1,0 +1,24 @@
+<%- include('../partials/top') %>
+<%- include('../partials/page-header', { title: 'Pedagogik tajriba-sinov', subtitle: "Nazorat (NG) va tajriba (TG) guruhlarida aniqlovchi va nazorat bosqichlari natijalarini kiriting — tizim Uelch t, Mann–Uitni U, Pirson χ², Cohen d, samaradorlik koeffitsienti va normallashgan o'sishni avtomatik hisoblaydi.", iconName: 'flask', crumbs: [{ label: panel === 'admin' ? 'Boshqaruv' : 'Bosh sahifa', href: panel === 'admin' ? '/admin' : '/teacher' }, { label: 'Pedagogik tajriba' }], actions: '<a href="' + base + '/experiments/new" class="btn btn-primary">' + icon('plus', 'w-4 h-4') + ' Yangi tajriba</a>' }) %>
+<% if (!items.length) { %>
+  <%- include('../partials/empty', { emptyIcon: 'flask', emptyTitle: "Tajriba-sinovlar hali yo'q", emptyText: "Gipoteza, nazorat va tajriba guruhlarini belgilab yangi tajriba yarating.", emptyAction: '' }) %>
+<% } else { %>
+<div class="grid gap-4 md:grid-cols-2">
+  <% items.forEach(function (e) { %>
+  <a href="<%= base %>/experiments/<%= e.id %>" class="reveal card card-pad block transition hover:-translate-y-0.5 hover:shadow-lift">
+    <div class="flex items-start justify-between gap-3">
+      <h2 class="font-bold text-slate-900 dark:text-white"><%= e.title %></h2>
+      <span class="badge <%= e.stage === 'done' ? 'badge-emerald' : e.stage === 'planned' ? 'badge-slate' : 'badge-brand' %> shrink-0"><%= STAGES[e.stage] %></span>
+    </div>
+    <% if (e.hypothesis) { %><p class="mt-2 line-clamp-2 text-sm text-slate-600 dark:text-slate-300"><%= e.hypothesis %></p><% } %>
+    <div class="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-500">
+      <span><b class="text-violet-600">TG:</b> <%= e.eg_names || '—' %></span>
+      <span><b class="text-slate-700 dark:text-slate-300">NG:</b> <%= e.cg_names || '—' %></span>
+      <span><%= e.n_scores %> ta ball · α = <%= e.alpha %></span>
+      <% if (panel === 'admin') { %><span><%= e.owner_name %></span><% } %>
+    </div>
+  </a>
+  <% }) %>
+</div>
+<% } %>
+<%- include('../partials/bottom') %>

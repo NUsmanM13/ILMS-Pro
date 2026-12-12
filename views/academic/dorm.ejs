@@ -1,0 +1,45 @@
+<%- include('../partials/top') %>
+<%- include('../partials/page-header', { title: 'Talabalar turar joyi', subtitle: "Binolar, xonalar bandligi va talabalarni joylashtirish", iconName: 'building', crumbs: [{ label: 'Boshqaruv', href: '/admin' }, { label: 'Turar joy' }],
+  actions: '<a href="/admin/r/dorm_buildings" class="btn btn-secondary">' + icon('building', 'w-4 h-4') + ' Binolar</a><a href="/admin/r/dorm_rooms/new' + (bId ? '?building_id=' + bId : '') + '" class="btn btn-secondary">' + icon('plus', 'w-4 h-4') + " Xona</a><a href=\"/admin/dorm?building=" + bId + '&format=xlsx" class="btn btn-secondary">' + icon('download', 'w-4 h-4') + ' Excel</a>' }) %>
+<% if (!buildings.length) { %>
+  <%- include('../partials/empty', { emptyIcon: 'building', emptyTitle: "Turar joy binolari kiritilmagan", emptyText: '', emptyAction: '<a href="/admin/r/dorm_buildings/new" class="btn btn-primary">Bino qo\'shish</a>' }) %>
+<% } else { %>
+<div class="mb-6 flex flex-wrap gap-3">
+  <% buildings.forEach(function (b) { var p = b.cap ? Math.round(b.living / b.cap * 100) : 0; %>
+  <a href="?building=<%= b.id %>" class="card card-hover min-w-[14rem] flex-1 p-4 <%= b.id === bId ? 'ring-2 ring-brand-500' : '' %>">
+    <p class="font-bold text-slate-900 dark:text-white"><%= b.name %></p>
+    <p class="text-xs text-slate-500"><%= b.address %></p>
+    <div class="mt-2 flex items-center gap-2"><div class="progress flex-1"><span style="width:0" data-width="<%= p %>"></span></div><span class="text-xs font-bold"><%= b.living %>/<%= b.cap %></span></div>
+  </a>
+  <% }) %>
+</div>
+<div class="grid gap-6 xl:grid-cols-[1fr_20rem]">
+  <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <% if (!rooms.length) { %><p class="text-sm text-slate-500">Bu binoda xonalar kiritilmagan.</p><% } %>
+    <% rooms.forEach(function (r) { var free = r.capacity - r.residents.length; %>
+    <section class="reveal card p-4">
+      <div class="flex items-center justify-between"><p class="font-bold"><%= r.number %>-xona <span class="text-xs font-normal text-slate-500"><%= r.floor %>-qavat</span></p><span class="badge <%= free > 0 ? 'badge-green' : 'badge-slate' %>"><%= free > 0 ? free + " bo'sh" : "To'liq" %></span></div>
+      <ul class="mt-2 space-y-1.5 text-sm">
+        <% r.residents.forEach(function (p) { %>
+        <li class="flex items-center justify-between gap-2"><span class="truncate"><%= p.name %> <span class="text-xs text-slate-400"><%= p.group_name %></span></span>
+          <form method="post" action="/admin/dorm/checkout/<%= p.id %>" data-confirm="Talaba turar joydan chiqarilsinmi?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="text-slate-400 hover:text-rose-600" title="Chiqarish"><%- icon('logout', 'w-4 h-4') %></button></form></li>
+        <% }) %>
+      </ul>
+      <% if (free > 0 && waiting.length) { %>
+      <form method="post" action="/admin/dorm/place" class="mt-3 flex gap-2">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="room_id" value="<%= r.id %>">
+        <select name="student_id" class="input flex-1 py-1.5 text-sm"><option value="">— talaba —</option><% waiting.forEach(function (w) { %><option value="<%= w.id %>"><%= w.name %> (<%= w.group_name %>)</option><% }) %></select>
+        <button type="submit" class="btn btn-sm btn-primary"><%- icon('plus', 'w-4 h-4') %></button>
+      </form>
+      <% } %>
+    </section>
+    <% }) %>
+  </div>
+  <aside class="reveal card card-pad h-fit">
+    <h2 class="mb-2 font-bold text-slate-900 dark:text-white">Joylashtirilmagan talabalar</h2>
+    <p class="mb-3 text-xs text-slate-500"><%= waiting.length %> nafar</p>
+    <ul class="max-h-96 space-y-1 overflow-y-auto text-sm"><% waiting.slice(0, 100).forEach(function (w) { %><li><%= w.name %> <span class="text-xs text-slate-400"><%= w.group_name %></span></li><% }) %></ul>
+  </aside>
+</div>
+<% } %>
+<%- include('../partials/bottom') %>

@@ -1,0 +1,29 @@
+<%- include('../partials/top') %>
+<%- include('../partials/page-header', { title: 'Talabalar kontingenti', subtitle: "Fakultet, kurs, ta'lim shakli, to'lov turi, jins, fuqarolik va hudud bo'yicha taqsimot (HEMIS «Talabalar» bo'limi).", iconName: 'users', crumbs: [{ label: 'Boshqaruv', href: '/admin' }, { label: 'Kontingent' }], actions: '<a href="?' + qs(Object.assign({}, f, { export: 'xlsx' })) + '" class="btn btn-secondary">' + icon('download', 'w-4 h-4') + ' Excel</a>' }) %>
+<form method="get" class="reveal card card-pad mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+  <select name="faculty" class="input" data-autosubmit aria-label="Fakultet"><option value="">Barcha fakultetlar</option><% faculties.forEach(function (x) { %><option value="<%= x.id %>" <%= x.id === f.faculty ? 'selected' : '' %>><%= x.name %></option><% }) %></select>
+  <select name="course" class="input" data-autosubmit aria-label="Kurs"><option value="">Barcha kurslar</option><% [1,2,3,4,5,6].forEach(function (c) { %><option value="<%= c %>" <%= c === f.course ? 'selected' : '' %>><%= c %>-kurs</option><% }) %></select>
+  <select name="form" class="input" data-autosubmit aria-label="Ta'lim shakli"><option value="">Barcha shakllar</option><% Object.keys(EDU_FORMS).forEach(function (k) { %><option value="<%= k %>" <%= k === f.form ? 'selected' : '' %>><%= EDU_FORMS[k] %></option><% }) %></select>
+  <select name="funding" class="input" data-autosubmit aria-label="To'lov turi"><option value="">Barcha to'lov turlari</option><% ['grant','contract','super'].forEach(function (k) { %><option value="<%= k %>" <%= k === f.funding ? 'selected' : '' %>><%= FUNDING[k] %></option><% }) %></select>
+  <select name="status" class="input" data-autosubmit aria-label="Holati"><% Object.keys(STATUS).forEach(function (k) { %><option value="<%= k %>" <%= k === f.status ? 'selected' : '' %>><%= STATUS[k] %></option><% }) %></select>
+</form>
+<div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <div class="reveal card card-pad"><p class="text-xs text-slate-500">Tanlangan talabalar</p><p class="mt-1 font-mono text-3xl font-extrabold text-slate-900 dark:text-white" data-total><%= total %></p></div>
+  <% statusCounts.slice(0, 3).forEach(function (s) { %><div class="reveal card card-pad"><p class="text-xs text-slate-500"><%= s.label %></p><p class="mt-1 font-mono text-3xl font-extrabold text-slate-900 dark:text-white"><%= s.n %></p></div><% }) %>
+</div>
+<div class="mb-6 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+  <% [['Fakultetlar', breakdown.faculty, 'bg-brand-500'], ['Kurslar', breakdown.course, 'bg-sky-500'], ["Ta'lim shakli", breakdown.form, 'bg-emerald-500'], ["To'lov turi", breakdown.funding, 'bg-amber-500'], ['Jinsi', breakdown.gender, 'bg-violet-500'], ['Fuqarolik', breakdown.citizenship, 'bg-rose-500'], ['Hududlar', breakdown.region.slice(0, 8), 'bg-teal-500'], ['Ijtimoiy toifa', breakdown.social, 'bg-fuchsia-500']].forEach(function (b) { %>
+  <section class="reveal card card-pad"><h2 class="mb-3 text-sm font-bold text-slate-900 dark:text-white"><%= b[0] %></h2><%- include('../partials/bars', { items: b[1], color: b[2] }) %></section>
+  <% }) %>
+</div>
+<div class="card overflow-hidden">
+  <div class="overflow-x-auto"><table class="table min-w-[60rem] text-sm">
+    <thead><tr><th>F.I.Sh</th><th>Talaba ID</th><th>Fakultet / yo'nalish</th><th>Kurs</th><th>Guruh</th><th>Shakl</th><th>To'lov</th><th>Hudud</th></tr></thead>
+    <tbody>
+      <% rows.forEach(function (s) { %><tr><td class="font-semibold"><%= s.full_name %></td><td class="font-mono text-xs"><%= s.student_code %></td><td class="text-xs"><%= s.faculty_name %><br><span class="text-slate-500"><%= s.direction_name %></span></td><td><%= s.course_year %></td><td><%= s.group_name %></td><td><%= EDU_FORMS[s.edu_form] || s.edu_form %></td><td><%= FUNDING[s.funding || ''] %></td><td class="text-xs"><%= s.region %></td></tr><% }) %>
+      <% if (!rows.length) { %><tr><td colspan="8" class="py-8 text-center text-slate-500">Talabalar topilmadi</td></tr><% } %>
+    </tbody>
+  </table></div>
+  <% if (total > rows.length) { %><p class="border-t border-slate-100 px-4 py-3 text-xs text-slate-500 dark:border-slate-800">Birinchi <%= rows.length %> ta ko'rsatildi — to'liq ro'yxat Excel faylda.</p><% } %>
+</div>
+<%- include('../partials/bottom') %>

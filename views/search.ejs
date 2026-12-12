@@ -1,0 +1,28 @@
+<%- include('partials/top') %>
+<%- include('partials/page-header', { title: 'Qidiruv', subtitle: q ? '«' + q + '» bo\'yicha ' + count + ' ta natija' : 'Kurslar, darslar, fanlar, topshiriqlar va papkalar bo\'yicha qidiring.', iconName: 'search', crumbs: [], actions: '' }) %>
+<form method="get" class="relative mb-8 max-w-2xl">
+  <span class="pointer-events-none absolute inset-y-0 left-4 flex items-center text-slate-400"><%- icon('search', 'w-5 h-5') %></span>
+  <input name="q" value="<%= q %>" autofocus minlength="2" placeholder="Kamida 2 ta belgi kiriting…" class="input py-3.5 pl-12 text-base">
+</form>
+<% if (q && !count) { %>
+  <%- include('partials/empty', { emptyIcon: 'search', emptyTitle: 'Hech narsa topilmadi', emptyText: "Boshqa kalit so'z bilan urinib ko'ring.", emptyAction: '' }) %>
+<% } %>
+<div class="grid gap-6 lg:grid-cols-2">
+  <% [
+    ['Kurslar', 'book', results.courses.map(function (c) { return { href: '/learn/' + c.mode + '/course/' + c.id, title: c.title, sub: MODES[c.mode].name }; })],
+    ['Darslar', 'file', results.elements.map(function (e) { return { href: '/learn/' + e.mode + '/element/' + e.id, title: e.title, sub: e.course_title }; })],
+    ['Test fanlari', 'quiz', results.subjects.map(function (s) { return { href: '/quiz/subject/' + s.id, title: s.name, sub: 'Test markazi' }; })],
+    ['Topshiriqlar', 'clipboard', results.assignments.map(function (a) { return { href: '/practical/' + a.id, title: a.title, sub: a.task_type === 'practical' ? "Amaliy mashg'ulot" : "Mustaqil ta'lim" }; })],
+    ['Papkalar', 'folder', results.folders.map(function (f) { return { href: '/drive/folder/' + f.id, title: f.name, sub: 'Fayllar tizimi' }; })]
+  ].forEach(function (grp) { if (!grp[2].length) return; %>
+  <section class="reveal card overflow-hidden">
+    <h2 class="flex items-center gap-2 border-b border-slate-100 px-5 py-3.5 text-sm font-bold text-slate-900 dark:border-slate-800 dark:text-white"><%- icon(grp[1], 'w-4 h-4 text-brand-500') %> <%= grp[0] %> <span class="badge badge-slate ml-auto"><%= grp[2].length %></span></h2>
+    <ul>
+      <% grp[2].forEach(function (it) { %>
+      <li><a href="<%= it.href %>" class="flex items-center gap-3 px-5 py-3 transition hover:bg-slate-50 dark:hover:bg-slate-800/50"><span class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold text-slate-800 dark:text-slate-100"><%= it.title %></span><span class="block truncate text-xs text-slate-500"><%= it.sub %></span></span><%- icon('chevronRight', 'w-4 h-4 text-slate-300') %></a></li>
+      <% }) %>
+    </ul>
+  </section>
+  <% }) %>
+</div>
+<%- include('partials/bottom') %>

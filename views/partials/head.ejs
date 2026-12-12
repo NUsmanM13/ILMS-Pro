@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="<%= locals.lang === 'oz' ? 'uz-Cyrl' : 'uz' %>" class="h-full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title><%= locals.pageTitle ? pageTitle + ' · ' + siteName : siteName + ' — Intellektual o\'qitish tizimi' %></title>
+  <meta name="description" content="<%= siteName %> — intellektual o'qitish tizimi: elementar, adaptiv va neyrotarmoq rejimlari.">
+  <meta name="theme-color" content="#1d58dc">
+  <meta name="csrf-token" content="<%= csrfToken %>">
+  <script type="application/json" id="i18n-data"><%- locals.i18nClient || '{}' %></script>
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  <script src="/static/js/theme.js?v=<%= assetVersion %>"></script>
+  <link rel="preload" href="/static/fonts/inter-Regular.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="/static/css/app.css?v=<%= assetVersion %>">
+  <script src="/static/js/app.js?v=<%= assetVersion %>" defer></script>
+</head>

@@ -1,0 +1,13 @@
+<%- include('../partials/top') %>
+<%- include('../partials/page-header', { title: 'Tyutor kabineti', subtitle: "Biriktirilgan guruhlar talabalari: davomat, akademik qarzlar, ijtimoiy faollik, arizalar va ijtimoiy himoya toifasi.", iconName: 'users', crumbs: [{ label: 'Boshqaruv', href: '/admin' }, { label: 'Tyutor' }], actions: '<a href="/admin/social" class="btn btn-primary">' + icon('heart', 'w-4 h-4') + ' Faollikni tasdiqlash</a>' }) %>
+<div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <% groups.forEach(function (g) { %><div class="reveal card card-pad"><p class="text-xs text-slate-500"><%= g.course_year %>-kurs</p><p class="text-xl font-extrabold text-slate-900 dark:text-white"><%= g.name %></p><p class="text-sm text-slate-500"><%= g.n %> talaba</p></div><% }) %>
+  <% if (!groups.length) { %><p class="text-sm text-slate-500">Sizga guruh biriktirilmagan.</p><% } %>
+</div>
+<div class="card overflow-hidden"><div class="overflow-x-auto"><table class="table min-w-[52rem] text-sm">
+  <thead><tr><th>Talaba</th><th>Guruh</th><th class="text-right">Sababsiz NB</th><th class="text-right">Akademik qarz</th><th class="text-right">Faollik bali</th><th class="text-right">Ochiq arizalar</th><th>Toifa</th></tr></thead>
+  <tbody>
+    <% studentsList.forEach(function (s) { var risk = s.absent >= 6 || s.debts > 0; %><tr class="<%= risk ? 'bg-rose-50/50 dark:bg-rose-500/5' : '' %>"><td><a class="font-semibold hover:text-brand-600" href="/students/<%= s.id %>"><%= s.name %></a></td><td><%= s.grp %></td><td class="text-right font-mono <%= s.absent >= 6 ? 'text-rose-600 font-bold' : '' %>"><%= s.absent %></td><td class="text-right font-mono <%= s.debts ? 'text-rose-600 font-bold' : '' %>"><%= s.debts %></td><td class="text-right font-mono"><%= s.pts %></td><td class="text-right font-mono"><%= s.apps %></td><td class="text-xs"><%= s.social_category || '' %></td></tr><% }) %>
+  </tbody>
+</table></div></div>
+<%- include('../partials/bottom') %>

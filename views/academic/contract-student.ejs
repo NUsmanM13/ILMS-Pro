@@ -1,0 +1,25 @@
+<%- include('../partials/top') %>
+<%- include('../partials/page-header', { title: "To'lov-kontrakt", subtitle: "Shartnomalaringiz, to'lovlar tarixi va qarzdorlik", iconName: 'wallet', crumbs: [{ label: 'Bosh sahifa', href: '/dashboard' }, { label: "To'lov-kontrakt" }], actions: '' }) %>
+<% if (!items.length) { %><%- include('../partials/empty', { emptyIcon: 'wallet', emptyTitle: "Shartnoma ma'lumotlari yo'q", emptyText: "Davlat granti asosida o'qisangiz yoki shartnoma hali kiritilmagan bo'lsa, bu bo'lim bo'sh bo'ladi.", emptyAction: '' }) %><% } %>
+<div class="space-y-6">
+  <% items.forEach(function (c) { %>
+  <section class="reveal card card-pad">
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <div><h2 class="text-lg font-bold text-slate-900 dark:text-white"><%= c.academic_year %> o'quv yili</h2><p class="text-sm text-slate-500"><%= CK[c.kind] %> · № <%= c.number || '—' %><%= c.due_date ? " · to'lov muddati: " + c.due_date : '' %></p></div>
+      <span class="badge <%= c.debt ? 'badge-red' : 'badge-green' %>"><%= c.debt ? "Qarz: " + money(c.debt) + " so'm" : "To'liq to'langan" %></span>
+    </div>
+    <div class="mt-4 grid gap-4 sm:grid-cols-3">
+      <div><p class="text-xs text-slate-500 uppercase">To'lanishi kerak</p><p class="text-xl font-extrabold"><%= money(c.due) %></p><% if (c.discount_percent) { %><p class="text-xs text-emerald-600">Imtiyoz: <%= c.discount_percent %>%</p><% } %></div>
+      <div><p class="text-xs text-slate-500 uppercase">To'langan</p><p class="text-xl font-extrabold text-emerald-600"><%= money(c.paid) %></p></div>
+      <div><p class="text-xs text-slate-500 uppercase">Bajarilish</p><div class="mt-2 flex items-center gap-2"><div class="progress flex-1"><span style="width:0" data-width="<%= c.percent %>"></span></div><b><%= c.percent %>%</b></div></div>
+    </div>
+    <% if (c.payments.length) { %>
+    <div class="mt-5 overflow-x-auto"><table class="table">
+      <thead><tr><th>Sana</th><th class="text-right">Summa</th><th>Hujjat</th><th>Usul</th></tr></thead>
+      <tbody><% c.payments.forEach(function (p) { %><tr><td><%= p.paid_at %></td><td class="text-right font-semibold"><%= money(p.amount) %></td><td class="text-sm"><%= p.doc_no || '—' %></td><td class="text-sm"><%= { bank: 'Bank', card: 'Karta', click: 'Click / Payme', cash: 'Kassa' }[p.method] %></td></tr><% }) %></tbody>
+    </table></div>
+    <% } %>
+  </section>
+  <% }) %>
+</div>
+<%- include('../partials/bottom') %>

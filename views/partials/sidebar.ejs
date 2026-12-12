@@ -1,0 +1,119 @@
+<%
+  var P = locals.panel || 'guest';
+  function link(href, ic, label, opts) {
+    opts = opts || {};
+    var act = opts.exact ? currentPath === href : isActive(href, href === '/admin' || href === '/teacher');
+    if (opts.match) act = opts.match;
+    return '<a href="' + href + '" class="nav-link ' + (act ? 'active' : '') + '">' + icon(ic, 'w-[18px] h-[18px] shrink-0') + '<span class="truncate">' + label + '</span>' +
+      (opts.badge ? '<span class="ml-auto rounded-full ' + (act ? 'bg-white/25 text-white' : 'bg-amber-500 text-white') + ' px-2 py-0.5 text-[10px] font-bold">' + opts.badge + '</span>' : '') + '</a>';
+  }
+  var roleName = { admin: 'Administrator', teacher: "O'qituvchi", student: 'Talaba' }[P] || '';
+  if (P === 'admin' && user && user.staff_role) roleName = { rector: 'Rektorat', dean: 'Dekanat', registrar: 'Registrator', hr: 'Kadrlar', accountant: 'Buxgalteriya', tutor: 'Tyutor', methodist: 'Metodist' }[user.staff_role] || roleName;
+%>
+<div id="sidebar-backdrop" class="fixed inset-0 z-40 hidden bg-slate-950/40 backdrop-blur-sm lg:hidden" data-sidebar-close></div>
+<aside id="sidebar" class="no-print fixed inset-y-0 left-0 z-50 flex w-72 -translate-x-full flex-col border-r border-slate-200 bg-white transition-transform duration-300 ease-out lg:translate-x-0 dark:border-slate-800 dark:bg-slate-900" aria-label="Asosiy navigatsiya">
+  <div class="flag-stripe h-1 w-full"></div>
+  <div class="flex h-16 items-center justify-between border-b border-slate-100 px-5 dark:border-slate-800">
+    <a href="<%= panelHome %>" class="group flex min-w-0 items-center gap-3">
+      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 to-sky-500 text-white shadow-md shadow-brand-600/30 transition-transform group-hover:scale-105"><%- icon('grad', 'w-5 h-5') %></span>
+      <span class="min-w-0">
+        <span class="block truncate text-base font-extrabold tracking-tight text-slate-900 dark:text-white"><%= siteName %></span>
+        <span class="block truncate text-[10px] font-semibold tracking-wide text-brand-600 uppercase"><%= roleName %> kabineti</span>
+      </span>
+    </a>
+    <button type="button" class="btn-icon btn-ghost lg:hidden" data-sidebar-close aria-label="Menyuni yopish"><%- icon('x') %></button>
+  </div>
+
+  <nav class="scrollbar-thin flex-1 space-y-0.5 overflow-y-auto px-3 pt-2 pb-6">
+  <% if (P === 'admin') {
+    var AM = [
+      [null, [['/admin', 'dashboard', 'Boshqaruv paneli', { exact: true }], ['/admin/rector', 'chart', 'Rektorat paneli'], ['/admin/tutor', 'users', 'Tyutor kabineti']]],
+      ['Tuzilma', [['/admin/r/faculties', 'grad', 'Fakultetlar'], ['/admin/r/departments', 'layers', 'Kafedralar'], ['/admin/r/directions', 'route', "Yo'nalishlar"], ['/admin/r/groups', 'users', 'Guruhlar'], ['/admin/r/semesters', 'calendar', 'Semestrlar']]],
+      ['Talabalar', [['/admin/contingent', 'users', 'Kontingent'], ['/admin/r/admission_quotas', 'clipboard', 'Qabul kvotalari', { match: isActive('/admin/r/admission_quotas') || isActive('/admin/quotas') }], ['/admin/r/orders', 'scroll', 'Buyruqlar (talaba harakati)', { match: isActive('/admin/r/orders') || isActive('/admin/orders') }], ['/admin/applications', 'inbox', 'Elektron arizalar', { badge: locals.pendingApps || '' }], ['/admin/r/master_theses', 'graduation', 'Magistratura'], ['/admin/graduates', 'award', 'Bitiruvchilar va diplomlar', { match: isActive('/admin/graduates') || isActive('/admin/r/diplomas') }], ['/admin/social', 'heart', 'Ijtimoiy faollik', { match: isActive('/admin/social') || isActive('/admin/r/social_activities') }], ['/admin/students', 'trophy', 'Talabalar reytingi']]],
+      ["O'quv jarayoni", [['/admin/r/disciplines', 'book', 'Fanlar'], ['/admin/curriculum', 'route', "O'quv reja", { match: isActive('/admin/curriculum') || isActive('/admin/r/curriculum') }], ['/admin/r/teaching_loads', 'clipboard', "O'quv yuklamasi"], ['/admin/schedule', 'calendar', 'Dars jadvali'], ['/admin/r/lesson_changes', 'repeat', "Jadval o'zgarishlari"], ['/admin/r/holidays', 'flag', 'Dam olish kunlari'], ['/admin/attendance', 'checkCircle', 'Davomat'], ['/admin/gradebooks', 'list', 'Qaydnomalar', { match: isActive('/admin/gradebooks') || isActive('/admin/gradebook') }], ['/admin/r/exams', 'clock', 'Imtihonlar jadvali'], ['/admin/debts', 'alert', 'Akademik qarzlar'], ['/admin/retakes', 'repeat', 'Qayta topshirish'], ['/admin/appeals', 'scale', 'Apellyatsiya', { badge: locals.pendingAppeals || '' }], ['/admin/excuses', 'file', "Ma'lumotnomalar (NB)", { badge: locals.pendingExcuses || '' }]]],
+      ["Onlayn ta'lim", [['/admin/builder', 'blocks', 'Kontent konstruktori'], ['/admin/r/courses', 'layers', 'Kurslar', { match: isActive('/admin/r/courses') || isActive('/admin/r/modules') || isActive('/admin/r/elements') || isActive('/admin/r/element_questions') }], ['/admin/r/subjects', 'quiz', 'Test banklari', { match: isActive('/admin/r/subjects') || isActive('/admin/r/questions') }], ['/admin/r/exam_sessions', 'chart', 'Imtihon natijalari'], ['/admin/r/assignments', 'clipboard', 'Topshiriqlar'], ['/admin/grading', 'checkCircle', 'Baholash', { badge: locals.pendingGrading || '' }], ['/admin/r/folders', 'folder', 'Materiallar', { match: isActive('/admin/r/folders') || isActive('/admin/r/materials') || isActive('/admin/r/folder_submissions') }]]],
+      ['Ilmiy-tahliliy modullar', [['/admin/neuro', 'hub', 'Neyrotarmoq modeli'], ['/admin/irt', 'sigma', 'IRT kalibrlash'], ['/admin/experiments', 'flask', 'Pedagogik tajriba']]],
+      ['Kadrlar va ilmiy ish', [['/admin/hr', 'briefcase', 'Kadrlar'], ['/admin/r/staff_trainings', 'medal', 'Malaka oshirish'], ['/admin/r/attestations', 'shield', 'Attestatsiya'], ['/admin/kpi', 'trendingUp', "O'qituvchilar KPI"], ['/admin/research', 'book', 'Ilmiy ishlar', { match: isActive('/admin/research') || isActive('/admin/r/publications') }], ['/admin/surveys', 'poll', "So'rovnomalar"]]],
+      ['Moliya va xizmatlar', [['/admin/finance', 'wallet', "To'lov-kontrakt", { match: isActive('/admin/finance') || isActive('/admin/r/contracts') || isActive('/admin/r/payments') }], ['/admin/stipends', 'wallet', 'Stipendiya', { match: isActive('/admin/stipends') || isActive('/admin/r/stipends') }], ['/admin/dorm', 'building', 'Turar joy', { match: isActive('/admin/dorm') || isActive('/admin/r/dorm_') }]]],
+      ['Hisobot va tizim', [['/admin/reports', 'download', 'Statistik hisobotlar'], ['/admin/r/users', 'user', 'Foydalanuvchilar'], ['/admin/import', 'upload', 'Excel import'], ['/admin/password-requests', 'key', "Parol so'rovlari", { badge: locals.pendingPasswords || '' }], ['/admin/integrations', 'plug', 'Integratsiyalar'], ['/admin/r/bot_knowledge', 'bot', 'Chatbot bilimlari'], ['/admin/audit', 'shield', 'Audit jurnali'], ['/admin/backups', 'database', 'Zaxira nusxalar'], ['/admin/settings', 'settings', 'Sozlamalar']]],
+    ];
+    AM.forEach(function (sec) {
+      var items = sec[1].filter(function (it) { return can(it[0]) && (it[0] !== '/admin/tutor' || (user.staff_role === 'tutor' || !user.staff_role)) && (it[0] !== '/admin/rector' || ['', 'rector', 'dean'].indexOf(user.staff_role || '') >= 0); });
+      if (!items.length) return;
+      if (sec[0]) { %><div class="nav-section"><%= sec[0] %></div><% }
+      items.forEach(function (it) { %><%- link(it[0], it[1], it[2], it[3]) %><% });
+    });
+  %>
+  <% } else if (P === 'teacher') { %>
+    <%- link('/teacher', 'dashboard', 'Bosh sahifa', { exact: true }) %>
+    <div class="nav-section">O'quv jarayoni</div>
+    <%- link('/teacher/schedule', 'calendar', 'Dars jadvalim') %>
+    <%- link('/teacher/attendance', 'checkCircle', 'Davomat') %>
+    <%- link('/teacher/gradebooks', 'list', 'Qaydnomalar', { match: isActive('/teacher/gradebooks') || isActive('/teacher/gradebook') }) %>
+    <%- link('/teacher/groups', 'users', 'Guruhlarim') %>
+    <%- link('/teacher/exams', 'clock', 'Imtihonlar') %>
+    <%- link('/teacher/retakes', 'repeat', 'Qayta topshirish', { badge: locals.pendingRetakes || '' }) %>
+    <%- link('/teacher/appeals', 'scale', 'Apellyatsiya', { badge: locals.pendingAppealsT || '' }) %>
+    <%- link('/teacher/r/publications', 'book', 'Ilmiy ishlarim') %>
+    <%- link('/teacher/surveys', 'poll', "So'rovnoma natijalari") %>
+    <div class="nav-section">Ilmiy-tahliliy modullar</div>
+    <%- link('/teacher/neuro', 'hub', 'Neyrotarmoq modeli') %>
+    <%- link('/teacher/irt', 'sigma', 'IRT kalibrlash') %>
+    <%- link('/teacher/experiments', 'flask', 'Pedagogik tajriba') %>
+    <div class="nav-section">Onlayn ta'lim</div>
+    <%- link('/teacher/builder', 'blocks', 'Kontent konstruktori') %>
+    <%- link('/teacher/r/courses', 'layers', 'Kurslarim', { match: isActive('/teacher/r/courses') || isActive('/teacher/r/modules') || isActive('/teacher/r/elements') || isActive('/teacher/r/element_questions') }) %>
+    <%- link('/teacher/r/subjects', 'quiz', 'Test banklarim', { match: isActive('/teacher/r/subjects') || isActive('/teacher/r/questions') }) %>
+    <%- link('/teacher/r/exam_sessions', 'chart', 'Imtihon natijalari') %>
+    <%- link('/teacher/r/assignments', 'clipboard', 'Topshiriqlar') %>
+    <%- link('/teacher/grading', 'checkCircle', 'Javoblarni baholash', { badge: locals.pendingGrading || '' }) %>
+    <%- link('/teacher/r/folders', 'folder', 'Materiallar', { match: isActive('/teacher/r/folders') || isActive('/teacher/r/materials') }) %>
+    <%- link('/teacher/r/folder_submissions', 'upload', 'Uyga vazifalar') %>
+  <% } else if (P === 'student') { %>
+    <%- link('/dashboard', 'dashboard', 'Bosh sahifa') %>
+    <div class="nav-section">O'qish</div>
+    <%- link('/schedule', 'calendar', 'Dars jadvali') %>
+    <%- link('/attendance', 'checkCircle', 'Davomatim') %>
+    <%- link('/grades', 'list', 'Baholarim') %>
+    <%- link('/exams', 'clock', 'Imtihonlar') %>
+    <%- link('/transcript', 'scroll', 'Transkript') %>
+    <%- link('/curriculum', 'route', "O'quv rejam") %>
+    <div class="nav-section">Arizalar va xizmatlar</div>
+    <%- link('/excuses', 'file', "Sababli qoldirish") %>
+    <%- link('/appeals', 'scale', 'Apellyatsiya') %>
+    <%- link('/contract', 'wallet', "To'lov-kontrakt") %>
+    <%- link('/dorm', 'building', 'Turar joy') %>
+    <%- link('/applications', 'inbox', 'Elektron arizalar') %>
+    <%- link('/surveys', 'poll', "So'rovnomalar") %>
+    <%- link('/social', 'heart', 'Ijtimoiy faollik') %>
+    <div class="nav-section">Onlayn ta'lim</div>
+    <%- link('/learn', 'book', "O'quv kurslari", { exact: true }) %>
+    <div class="ml-5 space-y-0.5 border-l border-slate-200 pl-3 dark:border-slate-700">
+      <% Object.values(MODES).forEach(function (m) { var act = isActive('/learn/' + m.key); %>
+        <a href="/learn/<%= m.key %>" class="flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-[13px] font-medium transition <%= act ? 'bg-brand-50 text-brand-700 dark:bg-slate-800 dark:text-white' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:hover:bg-slate-800' %>">
+          <span class="h-2 w-2 rounded-full <%= m.dotCls %>"></span><%= m.name %>
+        </a>
+      <% }) %>
+    </div>
+    <%- link('/quiz', 'quiz', 'Test markazi') %>
+    <%- link('/practical', 'clipboard', 'Topshiriqlar') %>
+    <%- link('/drive', 'folder', 'Materiallar') %>
+    <div class="nav-section">Yutuqlar</div>
+    <%- link('/leaderboard', 'trophy', 'Reyting') %>
+    <%- link('/certificate', 'award', 'Sertifikat') %>
+  <% } %>
+  </nav>
+
+  <% if (user) { %>
+  <div class="border-t border-slate-100 p-3 dark:border-slate-800">
+    <a href="/profile" class="flex items-center gap-3 rounded-xl p-2 transition hover:bg-slate-50 dark:hover:bg-slate-800">
+      <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-100 text-sm font-bold text-brand-700 dark:bg-brand-500/20 dark:text-brand-200"><%= fmt.initials(user.displayName) %></span>
+      <span class="min-w-0 flex-1">
+        <span class="block truncate text-sm font-semibold text-slate-800 dark:text-white"><%= user.displayName %></span>
+        <span class="block truncate text-xs text-slate-500"><%= roleName %><%= user.group_name ? ' · ' + user.group_name : '' %></span>
+      </span>
+      <%- icon('settings', 'w-4 h-4 text-slate-400') %>
+    </a>
+  </div>
+  <% } %>
+</aside>

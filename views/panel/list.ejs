@@ -1,0 +1,117 @@
+<%- include('../partials/top') %>
+<%
+  var r = resource;
+  var canCreate = !r.readOnly && !r.noCreate;
+  var acts = '<a href="' + crudBase + '/' + r.key + '/export' + qs(query, { page: '' }) + '" class="btn btn-secondary">' + icon('download', 'w-4 h-4') + ' Excel</a>';
+  if (r.csvImport) acts += '<a href="' + crudBase + '/' + r.key + '/import' + (activeFilters.subject_id ? '?subject_id=' + activeFilters.subject_id : '') + '" class="btn btn-secondary">' + icon('upload', 'w-4 h-4') + ' Import</a>';
+  if (canCreate) {
+    var pre = Object.keys(activeFilters).filter(function (k) { return r.fields.some(function (f) { return f.name === k && f.type === 'fk'; }); }).map(function (k) { return k + '=' + encodeURIComponent(activeFilters[k]); }).join('&');
+    acts += '<a href="' + crudBase + '/' + r.key + '/new' + (pre ? '?' + pre : '') + '" class="btn btn-primary">' + icon('plus', 'w-4 h-4') + ' Qo\'shish</a>';
+  }
+  var filterFields = fields.filter(function (f) { return f.filter && (f.type === 'select' || f.type === 'bool' || f.type === 'text'); });
+  var sort = query.sort || '';
+%>
+<%- include('../partials/page-header', { title: r.title, subtitle: pg.total + ' ta yozuv', iconName: r.icon, crumbs: [{ label: 'Kabinet', href: base }, { label: r.title }], actions: acts }) %>
+
+<form method="get" class="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center">
+  <% Object.keys(activeFilters).forEach(function (k) { var f = r.fields.find(function (x) { return x.name === k; }); if (f && f.type === 'fk') { %>
+    <input type="hidden" name="<%= k %>" value="<%= activeFilters[k] %>">
+  <% } }) %>
+  <% if (r.search) { %>
+  <div class="relative flex-1">
+    <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-400"><%- icon('search', 'w-4 h-4') %></span>
+    <input name="q" value="<%= q %>" placeholder="Qidirish…" class="input pl-10">
+  </div>
+  <% } %>
+  <% filterFields.forEach(function (f) { %>
+    <select name="<%= f.name %>" class="input lg:w-48" data-autosubmit>
+      <option value=""><%= f.label %>: barchasi</option>
+      <% if (f.type === 'bool') { %>
+        <option value="1" <%= activeFilters[f.name] === '1' ? 'selected' : '' %>>Ha</option>
+        <option value="0" <%= activeFilters[f.name] === '0' ? 'selected' : '' %>>Yo'q</option>
+      <% } else if (f.type === 'select') { Object.keys(f.options).forEach(function (k) { %>
+        <option value="<%= k %>" <%= String(activeFilters[f.name]) === String(k) ? 'selected' : '' %>><%= f.options[k] %></option>
+      <% }) } else { (filterOptions[f.name] || []).forEach(function (v) { %>
+        <option value="<%= v %>" <%= activeFilters[f.name] === v ? 'selected' : '' %>><%= v %></option>
+      <% }) } %>
+    </select>
+  <% }) %>
+  <% if (sort) { %><input type="hidden" name="sort" value="<%= sort %>"><% } %>
+</form>
+
+<% var fkActive = Object.keys(filterLabels); if (fkActive.length || q) { %>
+<div class="mb-4 flex flex-wrap items-center gap-2">
+  <% fkActive.forEach(function (k) { var f = r.fields.find(function (x) { return x.name === k; }); var patch = {}; patch[k] = ''; patch.page = ''; %>
+    <a href="<%= qs(query, patch) || '?' %>" class="badge badge-brand py-1"><%= f.label %>: <%= filterLabels[k] %> <%- icon('x', 'w-3 h-3') %></a>
+  <% }) %>
+  <% if (q) { %><a href="<%= qs(query, { q: '', page: '' }) || '?' %>" class="badge badge-slate py-1">«<%= q %>» <%- icon('x', 'w-3 h-3') %></a><% } %>
+  <a href="<%= crudBase %>/<%= r.key %>" class="text-xs font-semibold text-slate-500 hover:text-brand-600">Tozalash</a>
+</div>
+<% } %>
+
+<form method="post" action="<%= crudBase %>/<%= r.key %>/bulk-delete" data-confirm="Tanlangan yozuvlar o'chirilsinmi? Bu amalni qaytarib bo'lmaydi.">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div data-bulk class="mb-3 hidden items-center gap-3 rounded-xl bg-rose-50 px-4 py-2.5 text-sm text-rose-700 ring-1 ring-rose-100 dark:bg-rose-500/10 dark:text-rose-300 dark:ring-rose-500/20 [&:not(.hidden)]:flex">
+    <span><b data-bulk-count>0</b> ta tanlandi</span>
+    <button type="submit" class="btn btn-sm btn-danger ml-auto"><%- icon('trash', 'w-3.5 h-3.5') %> O'chirish</button>
+  </div>
+  <div class="card overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="table">
+        <thead>
+          <tr>
+            <th class="w-10"><input type="checkbox" class="checkbox" data-check-all aria-label="Barchasini tanlash"></th>
+            <th class="w-16"><a href="<%= qs(query, { sort: sort === 'id' ? '-id' : 'id', page: '' }) %>" class="hover:text-brand-600">ID</a></th>
+            <% columns.forEach(function (c) { var s = sort.replace(/^-/, '') === c.name; %>
+              <th><a href="<%= qs(query, { sort: s && !sort.startsWith('-') ? '-' + c.name : c.name, page: '' }) %>" class="inline-flex items-center gap-1 hover:text-brand-600"><%= c.label %><% if (s) { %><%- icon(sort.startsWith('-') ? 'arrowDown' : 'arrowUp', 'w-3 h-3') %><% } %></a></th>
+            <% }) %>
+            <th class="text-right">Amallar</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (!rows.length) { %><tr><td colspan="<%= columns.length + 3 %>" class="py-14 text-center text-slate-500">Yozuvlar topilmadi</td></tr><% } %>
+          <% rows.forEach(function (row) { %>
+          <tr>
+            <td><input type="checkbox" name="ids" value="<%= row.id %>" class="checkbox" data-check-row aria-label="Tanlash"></td>
+            <td class="font-mono text-xs text-slate-400">#<%= row.id %></td>
+            <% columns.forEach(function (c) { var v = c.type ? displayValue(c, row, labels) : row[c.name]; %>
+            <td class="max-w-xs">
+              <% if (c.type === 'bool') { %>
+                <span class="inline-flex h-6 w-6 items-center justify-center rounded-full <%= row[c.name] ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15' : 'bg-slate-100 text-slate-400 dark:bg-slate-800' %>"><%- icon(row[c.name] ? 'check' : 'x', 'w-3.5 h-3.5') %></span>
+              <% } else if (c.type === 'date') { %>
+                <span class="whitespace-nowrap text-slate-600"><%= row[c.name] ? fmt.shortDate(row[c.name] + ' 12:00:00') : '—' %></span>
+              <% } else if (c.type === 'datetime') { %>
+                <span class="whitespace-nowrap text-slate-500"><%= row[c.name] ? fmt.dateTime(row[c.name]) : '—' %></span>
+              <% } else if (c.type === 'select') { %>
+                <span class="badge badge-slate"><%= v || '—' %></span>
+              <% } else if (c.type === 'fk' && row[c.name]) { %>
+                <a href="<%= qs({}, (function () { var o = {}; o[c.name] = row[c.name]; return o; })()) %>" class="truncate text-slate-700 hover:text-brand-600 dark:text-slate-300" title="Shu bo'yicha filtrlash"><%= fmt.truncate(v, 50) %></a>
+              <% } else { %>
+                <span class="<%= c === columns[0] ? 'font-semibold text-slate-800 dark:text-slate-100' : '' %>"><%= fmt.truncate(v === null || v === undefined || v === '' ? '—' : v, 80) %></span>
+              <% } %>
+            </td>
+            <% }) %>
+            <td class="whitespace-nowrap text-right">
+              <div class="inline-flex items-center gap-1">
+                <% if (r.rowLinks) r.rowLinks(row, base).forEach(function (l) { %>
+                  <a href="<%= l.href %>" class="btn btn-sm btn-ghost" title="<%= l.label %>"><%- icon(l.icon, 'w-4 h-4') %><span class="hidden xl:inline"><%= l.label %></span></a>
+                <% }) %>
+                <% if (!r.readOnly) { %><a href="<%= crudBase %>/<%= r.key %>/<%= row.id %>/edit" class="btn-icon h-8 w-8 btn-ghost" title="Tahrirlash"><%- icon('edit', 'w-4 h-4') %></a><% } %>
+                <button type="submit" form="del-<%= row.id %>" class="btn-icon h-8 w-8 text-slate-400 hover:bg-rose-50 hover:text-rose-600" title="O'chirish"><%- icon('trash', 'w-4 h-4') %></button>
+              </div>
+            </td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</form>
+<% rows.forEach(function (row) { %>
+<form id="del-<%= row.id %>" method="post" action="<%= crudBase %>/<%= r.key %>/<%= row.id %>/delete" class="hidden" data-confirm="#<%= row.id %> yozuv o'chirilsinmi? Bog'liq ma'lumotlar ham o'chishi mumkin.">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <input type="hidden" name="return_to" value="<%= crudBase + '/' + r.key + qs(query) %>">
+</form>
+<% }) %>
+<%- include('../partials/pagination', { pg: pg }) %>
+<%- include('../partials/bottom') %>

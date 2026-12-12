@@ -1,0 +1,65 @@
+<%- include('../partials/top') %>
+<%
+  var f2 = function (x) { return x === null || x === undefined || !isFinite(x) ? '—' : (+x).toFixed(2); };
+  var W = 640, H = 220, PL = 40, PR = 40, PT = 10, PB = 26;
+  var X = function (t) { return PL + (W - PL - PR) * (t + 3) / 6; };
+  var maxI = tif ? Math.max.apply(null, tif.map(function (p) { return p.I; }).concat([1])) : 1;
+  var YI = function (v) { return PT + (H - PT - PB) * (1 - v / maxI); };
+  var YS = function (v) { return PT + (H - PT - PB) * (1 - Math.min(v, 2) / 2); };
+%>
+<%- include('../partials/page-header', { title: 'IRT kalibrlash', subtitle: "Test banklari savollarining parametrlari (2PL: farqlash a va qiyinlik b) javoblar asosida baholanadi. Adaptiv test (CAT) shu parametrlar bo'yicha savol tanlaydi va bilim darajasi θ ni o'lchaydi.", iconName: 'sigma', crumbs: [{ label: panel === 'admin' ? 'Boshqaruv' : 'Bosh sahifa', href: panel === 'admin' ? '/admin' : '/teacher' }, { label: 'IRT kalibrlash' }], actions: '' }) %>
+<div class="mb-5 flex flex-wrap items-center gap-3">
+  <form method="get"><select name="subject" class="input sm:w-80" data-autosubmit><% subjects.forEach(function (s) { %><option value="<%= s.id %>" <%= s.id === subjectId ? 'selected' : '' %>><%= s.name %> (<%= s.calibrated %>/<%= s.items %>)</option><% }) %></select></form>
+  <% if (subjectId) { %>
+  <form method="post" action="<%= base %>/irt/calibrate"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="subject_id" value="<%= subjectId %>">
+    <button class="btn btn-primary" type="submit"><%- icon('sigma', 'w-4 h-4') %> Kalibrlash</button></form>
+  <% } %>
+</div>
+<% if (!subjectId) { %>
+  <%- include('../partials/empty', { emptyIcon: 'quiz', emptyTitle: "Test banklari yo'q", emptyText: '', emptyAction: '' }) %>
+<% } else { %>
+<div class="mb-6 grid gap-6 lg:grid-cols-3">
+  <section class="reveal card card-pad lg:col-span-2">
+    <h2 class="mb-1 font-bold text-slate-900 dark:text-white">Test axborot funksiyasi I(θ) va o'lchov xatosi SE(θ)</h2>
+    <p class="mb-3 text-xs text-slate-500">I(θ) = Σ aᵢ²·Pᵢ(θ)·(1 − Pᵢ(θ));  SE(θ) = 1/√I(θ). Ko'k — axborot, sariq — xato (o'ng o'q, 0–2).</p>
+    <svg viewBox="0 0 <%= W %> <%= H %>" class="w-full text-slate-400" role="img" aria-label="Test axborot funksiyasi">
+      <% [-3, -2, -1, 0, 1, 2, 3].forEach(function (t) { %><line x1="<%= X(t) %>" x2="<%= X(t) %>" y1="<%= PT %>" y2="<%= H - PB %>" stroke="currentColor" stroke-opacity="0.15"/><text x="<%= X(t) %>" y="<%= H - 8 %>" font-size="10" text-anchor="middle" fill="currentColor">θ=<%= t %></text><% }) %>
+      <text x="<%= PL - 6 %>" y="<%= YI(maxI) + 4 %>" text-anchor="end" font-size="10" fill="currentColor"><%= maxI.toFixed(1) %></text>
+      <text x="<%= PL - 6 %>" y="<%= YI(0) %>" text-anchor="end" font-size="10" fill="currentColor">0</text>
+      <text x="<%= W - PR + 6 %>" y="<%= YS(0.3) + 4 %>" font-size="10" fill="#d97706">0.30</text>
+      <line x1="<%= PL %>" x2="<%= W - PR %>" y1="<%= YS(0.3) %>" y2="<%= YS(0.3) %>" stroke="#d97706" stroke-dasharray="4 4" stroke-opacity="0.6"/>
+      <path d="<%= tif.map(function (p, i) { return (i ? 'L' : 'M') + X(p.t).toFixed(1) + ' ' + YI(p.I).toFixed(1); }).join(' ') %>" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+      <path d="<%= tif.filter(function (p) { return p.se !== null; }).map(function (p, i) { return (i ? 'L' : 'M') + X(p.t).toFixed(1) + ' ' + YS(p.se).toFixed(1); }).join(' ') %>" fill="none" stroke="#f59e0b" stroke-width="2"/>
+    </svg>
+  </section>
+  <section class="reveal card card-pad text-sm">
+    <h2 class="mb-3 font-bold text-slate-900 dark:text-white">Adaptiv sessiyalar</h2>
+    <dl class="space-y-2">
+      <div class="flex justify-between"><dt class="text-slate-500">Yakunlangan CAT sessiyalar</dt><dd class="font-mono font-bold"><%= sessions.n %></dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">O'rtacha θ̂</dt><dd class="font-mono font-bold"><%= f2(sessions.theta) %></dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">O'rtacha SE(θ̂)</dt><dd class="font-mono font-bold"><%= f2(sessions.se) %></dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">O'rtacha test uzunligi</dt><dd class="font-mono font-bold"><%= f2(sessions.len) %></dd></div>
+    </dl>
+    <div class="mt-4 space-y-1 rounded-xl bg-slate-50 p-3 font-mono text-[11px] text-slate-600 dark:bg-slate-800 dark:text-slate-300" translate="no">
+      <p>P(θ) = 1 / (1 + e^(−a(θ − b)))</p>
+      <p>b: PROX — b = √(1+σ²/2.89)·ln((N−s)/s)</p>
+      <p>a: a = r_bis / √(1 − r_bis²)</p>
+      <p>so'ng 5 × (EAP θ̂ ↔ logistik MLE)</p>
+      <p>θ̂: EAP, N(0,1) apriori</p>
+    </div>
+  </section>
+</div>
+<div class="card overflow-hidden">
+  <div class="overflow-x-auto"><table class="table min-w-[52rem] text-sm">
+    <thead><tr><th>Savol</th><th class="text-center">Daraja</th><th class="text-right">Javoblar</th><th class="text-right">p (to'g'ri ulushi)</th><th class="text-right">a</th><th class="text-right">b</th><th class="text-right">Maks. axborot</th><th>Holat</th></tr></thead>
+    <tbody>
+      <% items.forEach(function (q) { %>
+      <tr><td class="max-w-md"><span class="line-clamp-2"><%= q.text %></span></td><td class="text-center"><%= q.level %></td><td class="text-right font-mono"><%= q.n %></td><td class="text-right font-mono"><%= q.p === null ? '—' : f2(q.p) %></td>
+        <td class="text-right font-mono"><%= f2(q.a) %></td><td class="text-right font-mono"><%= f2(q.b) %></td><td class="text-right font-mono"><%= f2(q.a * q.a / 4) %></td>
+        <td><% if (q.irt_calibrated_at) { %><span class="badge badge-emerald">Kalibrlangan · N=<%= q.irt_n %></span><% } else { %><span class="badge badge-slate">Boshlang'ich (darajadan)</span><% } %></td></tr>
+      <% }) %>
+    </tbody>
+  </table></div>
+</div>
+<% } %>
+<%- include('../partials/bottom') %>

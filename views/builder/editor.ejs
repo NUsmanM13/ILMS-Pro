@@ -1,0 +1,48 @@
+<%- include('../partials/top') %>
+<div class="mb-4 flex flex-wrap items-center gap-3">
+  <a href="<%= base %>" class="btn-icon btn-ghost" title="Fanlar ro'yxati"><%- icon('arrowLeft') %></a>
+  <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br <%= mode.gradient %> text-white"><%- icon(mode.icon, 'w-5 h-5') %></span>
+  <div class="min-w-0 flex-1">
+    <p class="text-xs font-semibold <%= mode.textCls %>"><%= mode.name %> rejimi · Kontent konstruktori</p>
+    <h1 class="truncate text-xl font-extrabold text-slate-900 dark:text-white"><%= course.title %></h1>
+  </div>
+  <a href="/learn/<%= course.mode %>/course/<%= course.id %>" target="_blank" rel="noopener" class="btn btn-secondary"><%- icon('eye', 'w-4 h-4') %> Talaba ko'rinishi</a>
+  <form method="post" action="<%= base %>/<%= course.id %>/publish"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn <%= course.is_published ? 'btn-secondary' : 'btn-success' %>" type="submit"><%- icon(course.is_published ? 'eye' : 'check', 'w-4 h-4') %> <%= course.is_published ? 'Qoralamaga qaytarish' : 'E’lon qilish' %></button></form>
+</div>
+
+<div class="grid items-start gap-5 xl:grid-cols-[22rem_1fr]" id="builder" data-builder="<%= cfg %>">
+  <%# ===== Daraxt ===== %>
+  <aside class="card overflow-hidden xl:sticky xl:top-20">
+    <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-slate-800">
+      <p class="text-sm font-bold text-slate-900 dark:text-white">Tuzilma</p>
+      <button type="button" class="btn btn-primary !px-3 !py-1.5 text-xs" data-act="add-module"><%- icon('plus', 'w-3.5 h-3.5') %> Dars</button>
+    </div>
+    <div class="max-h-[70vh] overflow-y-auto p-2 scrollbar-thin" data-tree><p class="p-4 text-sm text-slate-500">Yuklanmoqda…</p></div>
+    <p class="border-t border-slate-100 px-4 py-2 text-[11px] text-slate-500 dark:border-slate-800">⠿ belgisidan ushlab sudrang — tartib va joylashuv saqlanadi. Ikki marta bosish — nomini o'zgartirish.</p>
+  </aside>
+
+  <%# ===== Element muharriri ===== %>
+  <section class="min-w-0" data-editor>
+    <div class="card flex flex-col items-center justify-center gap-3 p-12 text-center" data-empty>
+      <span class="flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 dark:bg-brand-500/10"><%- icon('blocks', 'w-8 h-8') %></span>
+      <h2 class="font-bold text-slate-900 dark:text-white">O'quv elementni tanlang</h2>
+      <p class="max-w-md text-sm text-slate-500">Chap tomonda dars → reja → element tuzilmasini yarating. Elementni tanlasangiz, uni matn, rasm, video, jadval, formula, kod va boshqa bloklar bilan to'ldirib, oxirida test savollarini qo'shasiz.</p>
+    </div>
+  </section>
+</div>
+
+<%# Shablonlar (JS tomonidan klonlanadi) %>
+<template id="tpl-icons">
+  <span data-i="grip"><%- icon('grip', 'w-4 h-4') %></span><span data-i="plus"><%- icon('plus', 'w-3.5 h-3.5') %></span><span data-i="trash"><%- icon('trash', 'w-3.5 h-3.5') %></span>
+  <span data-i="edit"><%- icon('edit', 'w-3.5 h-3.5') %></span><span data-i="copy"><%- icon('copy', 'w-3.5 h-3.5') %></span><span data-i="up"><%- icon('chevronUp', 'w-3.5 h-3.5') %></span>
+  <span data-i="down"><%- icon('chevronDown', 'w-3.5 h-3.5') %></span><span data-i="layers"><%- icon('layers', 'w-4 h-4') %></span><span data-i="list"><%- icon('list', 'w-4 h-4') %></span>
+  <span data-i="file"><%- icon('file', 'w-4 h-4') %></span><span data-i="save"><%- icon('save', 'w-4 h-4') %></span><span data-i="eye"><%- icon('eye', 'w-4 h-4') %></span>
+  <span data-i="heading"><%- icon('type', 'w-4 h-4') %></span><span data-i="paragraph"><%- icon('note', 'w-4 h-4') %></span><span data-i="listb"><%- icon('list', 'w-4 h-4') %></span>
+  <span data-i="note"><%- icon('info', 'w-4 h-4') %></span><span data-i="quote"><%- icon('quote', 'w-4 h-4') %></span><span data-i="image"><%- icon('image', 'w-4 h-4') %></span>
+  <span data-i="video"><%- icon('video', 'w-4 h-4') %></span><span data-i="audio"><%- icon('music', 'w-4 h-4') %></span><span data-i="fileb"><%- icon('download', 'w-4 h-4') %></span>
+  <span data-i="table"><%- icon('table', 'w-4 h-4') %></span><span data-i="code"><%- icon('code', 'w-4 h-4') %></span><span data-i="formula"><%- icon('sigma', 'w-4 h-4') %></span>
+  <span data-i="accordion"><%- icon('layers', 'w-4 h-4') %></span><span data-i="task"><%- icon('clipboard', 'w-4 h-4') %></span><span data-i="link"><%- icon('link', 'w-4 h-4') %></span>
+  <span data-i="divider"><%- icon('minus', 'w-4 h-4') %></span><span data-i="quiz"><%- icon('quiz', 'w-4 h-4') %></span><span data-i="upload"><%- icon('upload', 'w-4 h-4') %></span>
+</template>
+<script src="/static/js/builder.js?v=<%= assetVersion %>" defer></script>
+<%- include('../partials/bottom') %>

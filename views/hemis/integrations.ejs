@@ -1,0 +1,18 @@
+<%- include('../partials/top') %>
+<%- include('../partials/page-header', { title: 'Integratsiyalar', subtitle: "OneID, HEMIS API, E-IMZO va SMS xizmatlari. Ulanish uchun universitetga rasmiy berilgan kalitlar kerak; kalitlar kiritilmaguncha tizim mustaqil ishlaydi.", iconName: 'plug', crumbs: [{ label: 'Boshqaruv', href: '/admin' }, { label: 'Integratsiyalar' }], actions: '' }) %>
+<form method="post" class="grid gap-6 lg:grid-cols-2">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <% INTEG.forEach(function (g) { var on = g.fields.every(function (f) { return vals[f[0]]; }); %>
+  <section class="reveal card card-pad space-y-3">
+    <div class="flex items-center justify-between"><h2 class="font-bold text-slate-900 dark:text-white"><%= g.title %></h2><span class="badge <%= on ? 'badge-green' : 'badge-slate' %>"><%= on ? 'Sozlangan' : 'Ulanmagan' %></span></div>
+    <% g.fields.forEach(function (f) { var secret = /secret|token|password|key/.test(f[0]); %>
+    <div><label class="label" for="<%= f[0] %>"><%= f[1] %></label><input id="<%= f[0] %>" name="<%= f[0] %>" class="input font-mono text-sm" autocomplete="off" value="<%= secret && vals[f[0]] ? '••••••••' : vals[f[0]] %>" <%= secret ? 'type=password' : '' %>></div>
+    <% }) %>
+  </section>
+  <% }) %>
+  <div class="lg:col-span-2 flex flex-wrap items-center justify-between gap-3">
+    <a href="/admin/integrations/hemis/students.json" class="btn btn-secondary"><%- icon('download', 'w-4 h-4') %> HEMIS formatida talabalar (JSON)</a>
+    <button class="btn btn-primary" type="submit"><%- icon('save', 'w-4 h-4') %> Saqlash</button>
+  </div>
+</form>
+<%- include('../partials/bottom') %>

@@ -1,0 +1,38 @@
+<%- include('../partials/top') %>
+<%
+  var bySem = {};
+  plan.forEach(function (p) { (bySem[p.semester_no] = bySem[p.semester_no] || []).push(p); });
+  var total = plan.reduce(function (a, p) { return a + p.credits; }, 0);
+  var ST = { done: ['badge-green', "O'zlashtirildi"], current: ['badge-brand', 'Joriy semestr'], debt: ['badge-red', 'Akademik qarz'], future: ['badge-slate', 'Kelgusi'] };
+%>
+<%- include('../partials/page-header', { title: studentView ? "O'quv rejam" : "O'quv reja", subtitle: dir.name + ' · jami ' + total + ' kredit', iconName: 'route', crumbs: [{ label: studentView ? 'Bosh sahifa' : 'Boshqaruv', href: studentView ? '/dashboard' : '/admin' }, { label: "O'quv reja" }],
+  actions: studentView ? '' : '<a href="/admin/r/curriculum/new?direction_id=' + dir.id + '" class="btn btn-primary">' + icon('plus', 'w-4 h-4') + " Fan qo'shish</a><a href=\"/admin/r/curriculum?direction_id=" + dir.id + '" class="btn btn-secondary">' + icon('list', 'w-4 h-4') + ' Jadval ko\'rinishi</a>' }) %>
+<% if (!studentView && directions.length > 1) { %>
+<form class="mb-5"><select class="input sm:w-96" data-nav-select><% directions.forEach(function (d) { %><option value="/admin/curriculum/<%= d.id %>" <%= d.id === dir.id ? 'selected' : '' %>><%= d.name %></option><% }) %></select></form>
+<% } %>
+<% if (!plan.length) { %>
+  <%- include('../partials/empty', { emptyIcon: 'route', emptyTitle: "O'quv reja kiritilmagan", emptyText: studentView ? "Reja dekanat tomonidan kiritilgach shu yerda ko'rinadi." : "Fanlarni semestrlar bo'yicha qo'shing.", emptyAction: '' }) %>
+<% } %>
+<div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+  <% Object.keys(bySem).sort(function (a, b) { return a - b; }).forEach(function (no) { var items = bySem[no]; var cr = items.reduce(function (a, p) { return a + p.credits; }, 0); %>
+  <section class="reveal card overflow-hidden <%= studentView && +no === myNo ? 'ring-2 ring-brand-500' : '' %>">
+    <div class="flex items-center justify-between border-b border-slate-100 bg-slate-50/60 px-4 py-3 dark:border-slate-800 dark:bg-slate-800/40">
+      <h2 class="font-bold text-slate-900 dark:text-white"><%= no %>-semestr <span class="text-xs font-normal text-slate-500">(<%= Math.ceil(no / 2) %>-kurs)</span></h2>
+      <span class="badge badge-brand"><%= cr %> kredit</span>
+    </div>
+    <ul class="divide-y divide-slate-100 dark:divide-slate-800">
+      <% items.forEach(function (p) { var s = status && status[p.id]; %>
+      <li class="px-4 py-2.5">
+        <div class="flex items-start justify-between gap-2">
+          <p class="text-sm font-medium text-slate-800 dark:text-slate-100"><%= p.discipline_name %><% if (p.is_elective) { %> <span class="badge badge-violet">tanlov</span><% } %></p>
+          <% if (!studentView) { %><a href="/admin/r/curriculum/<%= p.id %>/edit" class="shrink-0 text-slate-400 hover:text-brand-600" title="Tahrirlash"><%- icon('edit', 'w-3.5 h-3.5') %></a><% } %>
+        </div>
+        <p class="text-xs text-slate-500"><%= p.credits %> kredit · <%= p.hours %> soat · <%= CT[p.control_type] %></p>
+        <% if (s) { %><p class="mt-1"><span class="badge <%= ST[s.key][0] %>"><%= ST[s.key][1] %></span><% if (s.it && s.it.total !== null && s.it.total !== undefined) { %> <span class="text-xs font-semibold"><%= s.it.total %> ball<%= s.it.grade5 ? ' · ' + s.it.grade5 : '' %></span><% } %></p><% } %>
+      </li>
+      <% }) %>
+    </ul>
+  </section>
+  <% }) %>
+</div>
+<%- include('../partials/bottom') %>

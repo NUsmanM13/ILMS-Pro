@@ -1,0 +1,21 @@
+<%- include('../partials/top') %>
+<% var pc = function (x) { return x == null ? '—' : Math.round(x * 100) + '%'; }; %>
+<%- include('../partials/page-header', { title: "Professor-o'qituvchilar KPI reytingi", subtitle: "Samaradorlik ko'rsatkichlari (100 ball): ilmiy nashrlar 25, malaka oshirish 10, attestatsiya 10, yuklama (davomat yuritish) 15, talabalar o'zlashtirishi 15, talabalar so'rovnomasi 15, elektron kontent 10.", iconName: 'medal', crumbs: [{ label: 'Boshqaruv', href: '/admin' }, { label: 'KPI' }], actions: '<a href="?export=xlsx" class="btn btn-secondary">' + icon('download', 'w-4 h-4') + ' Excel</a>' }) %>
+<div class="card overflow-hidden"><div class="overflow-x-auto"><table class="table min-w-[64rem] text-sm">
+  <thead><tr><th>#</th><th>O'qituvchi</th><th class="text-right" title="Oxirgi 3 yil: Scopus/WoS 10, OAK 5, mahalliy 2">Nashrlar /25</th><th class="text-right" title="3 yilda ≥72 soat">Malaka /10</th><th class="text-right">Attestatsiya /10</th><th class="text-right" title="Davomati yuritilgan darslar ulushi">Yuklama /15</th><th class="text-right" title="56+ ball olganlar ulushi">O'zlashtirish /15</th><th class="text-right" title="So'rovnoma o'rtacha bahosi (1–5)">So'rovnoma /15</th><th class="text-right">Kontent /10</th><th class="text-right">Jami</th></tr></thead>
+  <tbody class="mono-nums">
+    <% rows.forEach(function (r, i) { %>
+    <tr><td><%= i + 1 %></td><td class="font-sans"><b><%= r.name %></b><br><span class="text-xs text-slate-500"><%= r.department || '' %></span></td>
+      <td class="text-right"><%= r.pubScore %> <span class="text-xs text-slate-400">(<%= r.pubs %>)</span></td>
+      <td class="text-right"><%= r.trScore %> <span class="text-xs text-slate-400">(<%= r.trHours %> s)</span></td>
+      <td class="text-right"><%= r.attScore %></td>
+      <td class="text-right"><%= r.loadScore %> <span class="text-xs text-slate-400">(<%= r.marked %>/<%= r.sessions %>)</span></td>
+      <td class="text-right"><%= r.passScore %> <span class="text-xs text-slate-400">(<%= pc(r.passRate) %>)</span></td>
+      <td class="text-right"><%= r.surveyScore %> <span class="text-xs text-slate-400">(<%= r.survey == null ? '—' : r.survey.toFixed(2) %>)</span></td>
+      <td class="text-right"><%= r.contentScore %></td>
+      <td class="text-right"><span class="badge <%= r.total >= 75 ? 'badge-green' : r.total >= 50 ? 'badge-amber' : 'badge-red' %> font-mono"><%= r.total %></span></td></tr>
+    <% }) %>
+  </tbody>
+</table></div></div>
+<p class="mt-3 text-xs text-slate-500">Ma'lumot yetarli bo'lmagan ko'rsatkich (so'rovnoma, baholar, attestatsiya) uchun o'rtacha qiymat qo'yiladi. Hisob-kitob avtomatik: nashrlar, malaka oshirish, attestatsiya, davomat jurnallari, qaydnomalar, so'rovnomalar va kontent konstruktori ma'lumotlaridan.</p>
+<%- include('../partials/bottom') %>

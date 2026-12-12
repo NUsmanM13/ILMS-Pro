@@ -1,0 +1,82 @@
+<%- include('../partials/top') %>
+<%
+  var ret = encodeURIComponent(base + '/builder/' + course.id);
+  var acts = '<a href="/learn/' + course.mode + '/course/' + course.id + '" class="btn btn-secondary">' + icon('eye', 'w-4 h-4') + " Ko'rish</a>" +
+             '<a href="' + crudBase + '/courses/' + course.id + '/edit?return_to=' + ret + '" class="btn btn-primary">' + icon('edit', 'w-4 h-4') + ' Kurs sozlamalari</a>';
+%>
+<%- include('../partials/page-header', { title: course.title, subtitle: "Kurs konstruktori — modullar va darslarni qo'shing, tartibini o'zgartiring, testlarni boshqaring.", iconName: 'wrench', crumbs: [{ label: 'Kabinet', href: base }, { label: 'Kurslar', href: crudBase + '/courses' }, { label: 'Konstruktor' }], actions: acts }) %>
+
+<div class="mb-6 flex flex-wrap gap-2">
+  <span class="badge <%= modeMeta.softCls %>"><%- icon(modeMeta.icon, 'w-3.5 h-3.5') %> <%= MODE_OPTS[course.mode] %></span>
+  <span class="badge <%= course.is_published ? 'badge-green' : 'badge-amber' %>"><%= course.is_published ? 'Nashr qilingan' : 'Qoralama' %></span>
+  <span class="badge badge-slate"><%= modules.length %> modul</span>
+  <span class="badge badge-slate"><%= modules.reduce(function (s, m) { return s + m.elements.length; }, 0) %> dars</span>
+  <span class="badge badge-slate"><%- icon('users', 'w-3 h-3') %> <%= learners %> o'quvchi</span>
+</div>
+
+<div class="space-y-5">
+  <% modules.forEach(function (m, mi) { %>
+  <section id="m<%= m.id %>" class="reveal card overflow-hidden scroll-mt-24">
+    <div class="flex flex-wrap items-center gap-3 border-b border-slate-100 bg-slate-50/60 px-5 py-4 dark:border-slate-800 dark:bg-slate-800/30">
+      <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br <%= modeMeta.gradient %> font-extrabold text-white"><%= mi + 1 %></span>
+      <div class="min-w-0 flex-1">
+        <p class="font-bold text-slate-900 dark:text-white"><%= m.title %></p>
+        <p class="text-xs text-slate-500"><%= m.elements.length %> dars</p>
+      </div>
+      <div class="flex items-center gap-1">
+        <% ['up', 'down'].forEach(function (dir) { %>
+        <form method="post" action="<%= base %>/builder/module/<%= m.id %>/move"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="dir" value="<%= dir %>">
+          <button type="submit" class="btn-icon h-8 w-8 btn-ghost" title="<%= dir === 'up' ? 'Yuqoriga' : 'Pastga' %>" <%= (dir === 'up' && mi === 0) || (dir === 'down' && mi === modules.length - 1) ? 'disabled' : '' %>><%- icon(dir === 'up' ? 'arrowUp' : 'arrowDown', 'w-4 h-4') %></button>
+        </form>
+        <% }) %>
+        <a href="<%= crudBase %>/modules/<%= m.id %>/edit?return_to=<%= ret %>" class="btn-icon h-8 w-8 btn-ghost" title="Tahrirlash"><%- icon('edit', 'w-4 h-4') %></a>
+        <form method="post" action="<%= crudBase %>/modules/<%= m.id %>/delete" data-confirm="«<%= m.title %>» moduli va undagi barcha darslar o'chirilsinmi?">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="return_to" value="<%= base %>/builder/<%= course.id %>">
+          <button type="submit" class="btn-icon h-8 w-8 text-slate-400 hover:bg-rose-50 hover:text-rose-600" title="O'chirish"><%- icon('trash', 'w-4 h-4') %></button>
+        </form>
+      </div>
+    </div>
+    <ul class="divide-y divide-slate-100 dark:divide-slate-800">
+      <% m.elements.forEach(function (e, ei) { %>
+      <li class="flex flex-wrap items-center gap-3 px-5 py-3">
+        <span class="w-6 text-center text-xs font-bold text-slate-400"><%= ei + 1 %></span>
+        <div class="min-w-0 flex-1">
+          <p class="truncate text-sm font-semibold text-slate-800 dark:text-slate-100"><%= e.title %></p>
+          <p class="mt-0.5 flex flex-wrap gap-x-3 text-xs text-slate-500">
+            <span><%= e.duration_min %> daq</span>
+            <% if (e.video_url) { %><span class="text-sky-600">▶ video</span><% } %>
+            <span class="<%= e.q_count ? 'text-emerald-600' : 'text-amber-600' %>"><%= e.q_count %> savol</span>
+            <span><%= e.done_count %> bajargan</span>
+            <% if (course.mode === 'neural') { %><span class="<%= e.is_essential ? 'text-violet-600' : '' %>"><%= e.is_essential ? '★ muhim' : "qo'shimcha" %></span><% } %>
+          </p>
+        </div>
+        <div class="flex items-center gap-1">
+          <% ['up', 'down'].forEach(function (dir) { %>
+          <form method="post" action="<%= base %>/builder/element/<%= e.id %>/move"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="dir" value="<%= dir %>">
+            <button type="submit" class="btn-icon h-8 w-8 btn-ghost" <%= (dir === 'up' && ei === 0) || (dir === 'down' && ei === m.elements.length - 1) ? 'disabled' : '' %>><%- icon(dir === 'up' ? 'arrowUp' : 'arrowDown', 'w-3.5 h-3.5') %></button>
+          </form>
+          <% }) %>
+          <a href="<%= crudBase %>/element_questions?element_id=<%= e.id %>" class="btn btn-sm btn-soft"><%- icon('quiz', 'w-3.5 h-3.5') %> Test</a>
+          <a href="<%= crudBase %>/elements/<%= e.id %>/edit?return_to=<%= ret %>" class="btn-icon h-8 w-8 btn-ghost" title="Tahrirlash"><%- icon('edit', 'w-4 h-4') %></a>
+          <a href="/learn/<%= course.mode %>/element/<%= e.id %>" class="btn-icon h-8 w-8 btn-ghost" title="Ko'rish"><%- icon('eye', 'w-4 h-4') %></a>
+          <form method="post" action="<%= crudBase %>/elements/<%= e.id %>/delete" data-confirm="«<%= e.title %>» darsi o'chirilsinmi?">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="return_to" value="<%= base %>/builder/<%= course.id %>">
+            <button type="submit" class="btn-icon h-8 w-8 text-slate-400 hover:bg-rose-50 hover:text-rose-600"><%- icon('trash', 'w-4 h-4') %></button>
+          </form>
+        </div>
+      </li>
+      <% }) %>
+      <li class="px-5 py-3">
+        <a href="<%= crudBase %>/elements/new?module_id=<%= m.id %>&return_to=<%= ret %>" class="inline-flex items-center gap-2 text-sm font-semibold text-brand-600 hover:text-brand-700"><%- icon('plus', 'w-4 h-4') %> Dars qo'shish</a>
+      </li>
+    </ul>
+  </section>
+  <% }) %>
+
+  <form method="post" action="<%= base %>/builder/<%= course.id %>/module" class="card flex flex-col gap-3 border-2 border-dashed border-slate-200 p-5 sm:flex-row dark:border-slate-700">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input name="title" required maxlength="255" placeholder="Yangi modul nomi, masalan: 4-bosqich: Graflar" class="input flex-1">
+    <button type="submit" class="btn btn-primary"><%- icon('plus', 'w-4 h-4') %> Modul qo'shish</button>
+  </form>
+</div>
+<%- include('../partials/bottom') %>

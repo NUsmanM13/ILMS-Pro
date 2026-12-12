@@ -1,0 +1,28 @@
+<%- include('../partials/top') %>
+<%- include('../partials/page-header', { title: "O'quv kurslari", subtitle: "Uch xil o'qitish rejimidan o'zingizga mosini tanlang. Har biri oraliq nazorat baliga hissa qo'shadi.", iconName: 'book', crumbs: [{ label: 'Dashboard', href: '/dashboard' }, { label: "O'quv kurslari" }], actions: '' }) %>
+
+<div class="grid gap-6 lg:grid-cols-3">
+  <% data.forEach(function (d, i) { var m = d.mode; %>
+  <a href="/learn/<%= m.key %>" class="reveal group card card-hover relative flex flex-col overflow-hidden">
+    <div class="relative h-44 overflow-hidden bg-gradient-to-br <%= m.gradient %>">
+      <div class="absolute inset-0 bg-dots opacity-30"></div>
+      <div class="absolute -right-8 -bottom-8 text-white/15 transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-12"><%- icon(m.icon, 'w-48 h-48') %></div>
+      <div class="absolute top-5 left-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/20 text-white ring-1 ring-white/30 backdrop-blur"><%- icon(m.icon, 'w-7 h-7') %></div>
+      <div class="absolute bottom-5 left-5 text-white">
+        <p class="text-xs font-bold tracking-widest uppercase opacity-80"><%= i + 1 %>-rejim</p>
+        <p class="text-2xl font-extrabold"><%= m.name %></p>
+      </div>
+    </div>
+    <div class="flex flex-1 flex-col p-6">
+      <p class="flex-1 text-sm leading-relaxed text-slate-500 dark:text-slate-400"><%= m.tagline %></p>
+      <div class="mt-6 grid grid-cols-3 gap-2 text-center">
+        <div class="rounded-xl bg-slate-50 p-2.5 dark:bg-slate-800/60"><p class="text-lg font-extrabold text-slate-900 dark:text-white"><%= d.count %></p><p class="text-[10px] font-semibold text-slate-500 uppercase"><%= m.unit %>lar</p></div>
+        <div class="rounded-xl bg-slate-50 p-2.5 dark:bg-slate-800/60"><p class="text-lg font-extrabold text-slate-900 dark:text-white"><%= d.done %></p><p class="text-[10px] font-semibold text-slate-500 uppercase">Tugatilgan</p></div>
+        <div class="rounded-xl bg-slate-50 p-2.5 dark:bg-slate-800/60"><p class="text-lg font-extrabold <%= m.textCls %>"><%= d.percent %>%</p><p class="text-[10px] font-semibold text-slate-500 uppercase">O'rtacha</p></div>
+      </div>
+      <span class="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold <%= m.textCls %>">Kurslarni ko'rish <%- icon('arrowRight', 'w-4 h-4 transition-transform group-hover:translate-x-1') %></span>
+    </div>
+  </a>
+  <% }) %>
+</div>
+<%- include('../partials/bottom') %>

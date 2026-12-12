@@ -1,0 +1,25 @@
+# Ishga tushirish: docker compose up -d   (birinchi marta: konsolda administrator paroli chiqadi — docker compose logs ilms)
+services:
+  ilms:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      RESTART_ON_RESTORE: "1"
+    ports:
+      - "127.0.0.1:3000:3000"   # tashqariga faqat HTTPS teskari proksi (nginx) orqali chiqaring
+    volumes:
+      - ./data:/app/data
+      - ./uploads:/app/uploads
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    deploy:
+      resources:
+        limits:
+          memory: 1g
